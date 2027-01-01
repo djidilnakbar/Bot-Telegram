@@ -83,7 +83,7 @@ def owner(func=None, *, hanya_grup=False, ikut_grup=False):
                     if cid:
                         tujuan = await jarak.alihkan(update, ctx, cmd, cid)
                 await f(tujuan, ctx)
-                if tujuan is not update and cmd in ("hapus", "hapususer", "buka", "tutup", "pengumuman"):
+                if tujuan is not update and cmd in ("buka", "tutup", "pengumuman"):
                     await balas(update, "📨 DITERUSKAN KE GRUP", f"<b>{esc(tujuan.effective_chat.title)}</b>")
             except TelegramError as e:
                 tandai_gagal(msg)

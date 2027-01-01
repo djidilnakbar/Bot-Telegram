@@ -334,3 +334,19 @@
 - Di chat pribadi mengikuti grup/channel aktif; bila grup belum dipilih tombol bertanda putih.
 - Diubah: menu.py, antiganda.py. Status: diuji simulasi, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 46: Pengaturan di chat pribadi, moderasi di grup (1 Januari 2027)
+
+- Permintaan: on/off, pengumuman, dll. di chat pribadi; ban, mute, dll. di grup.
+- Menu pribadi: Keamanan, Grup (jadwal, buka, tutup, sambutan, pengumuman), Alat, Channel, Pilih Grup.
+- Menu grup: Sematan, Moderasi, Hapus Pesan.
+- Perintah moderasi, hapus, dan sematan ditolak di chat pribadi. Perintah pengaturan yang diketik di grup tetap berfungsi.
+- Diubah: menu.py, jarak.py, utils.py. Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 47: Penempatan fitur yang cocok (1 Januari 2027)
+
+- Permintaan: sesuaikan fitur mana yang cocok di chat pribadi dan di grup.
+- Keputusan: pembagian Poin 46 dipertahankan. Pengaturan di chat pribadi agar tidak terlihat member; tindakan di grup karena butuh membalas pesan atau melihat pelakunya.
+- Kode tidak diubah.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
