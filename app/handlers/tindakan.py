@@ -6,21 +6,19 @@ from telegram import ChatPermissions
 from app.config import OWNERS
 from app.database import grup, save
 from app.handlers.moderasi import bisukan
+from app.handlers.pengguna import cari_target
 from app.utils import bantuan, balas, daftar_admin, nama, owner
 
 @owner(hanya_grup=True)
 async def tindak(update, ctx):
     msg, chat = update.effective_message, update.effective_chat
     cmd = msg.text.split()[0][1:].split("@")[0].lower()
-    args, r = list(ctx.args), msg.reply_to_message
-    # di grup topik, reply_to_message bisa berupa pesan pembuka topik
-    if r and not r.forum_topic_created and not r.sender_chat:
-        uid, label = r.from_user.id, nama(r.from_user)
-    elif args and args[0].isdigit():
-        uid = int(args.pop(0))
-        label = f"<code>{uid}</code>"
-    else:
+    uid, user, args, gagal = await cari_target(update, ctx)
+    if gagal:
+        return await balas(update, "ℹ️ INFO", gagal)
+    if not uid:
         return await bantuan(update, cmd)
+    label = nama(user) if user else f"<code>{uid}</code>"
     if cmd in ("ban", "kick", "mute") and (uid in OWNERS or uid in await daftar_admin(chat)):
         return await balas(update, "⛔ DITOLAK", "Owner dan admin tidak bisa ditindak.")
 

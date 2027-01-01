@@ -92,3 +92,8 @@
 
 - Semua perintah membalas pesan yang dituju; `/pin` menampilkan "PESAN DISEMATKAN".
 - Teguran pelanggaran memuat kotak kutipan yang disensor, karena kutipan asli Telegram hilang saat pesan dihapus.
+
+## Poin 15: Target moderasi
+
+- Ban/unban/kick/mute/unmute/resetwarn: balas pesan, `@username`, atau ID. Bisa juga balas teguran bot.
+- Username hanya dikenali jika member pernah terlihat oleh bot (batasan Telegram).

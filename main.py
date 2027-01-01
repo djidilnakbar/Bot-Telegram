@@ -11,6 +11,7 @@ from app.handlers.kalkulator import kalkulator, pm_hitung
 from app.handlers.keamanan import saklar, status, tambahkata, hapuskata, daftarkata
 from app.handlers.menu import menu, klik_menu
 from app.handlers.moderasi import moderasi
+from app.handlers.pengguna import rekam
 from app.handlers.pesan import pengumuman, sematkan
 from app.handlers.sambutan import sambut
 from app.handlers.tindakan import tindak
@@ -38,6 +39,9 @@ def main():
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, pm_hitung))
     # grup 1: semua pesan grup diperiksa, termasuk perintah dari member dan pesan yang diedit
     app.add_handler(MessageHandler(filters.ChatType.GROUPS & ~filters.StatusUpdate.ALL, moderasi), group=1)
+    # grup -1: catat username lebih dulu
+    app.add_handler(MessageHandler(filters.ChatType.GROUPS, rekam), group=-1)
+    app.add_handler(ChatMemberHandler(rekam, ChatMemberHandler.CHAT_MEMBER), group=-1)
     app.add_error_handler(error)
     app.job_queue.run_repeating(cek_jadwal, interval=30, first=5)
     log.info("Bot berjalan...")
