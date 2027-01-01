@@ -36,6 +36,9 @@ def sekali(fungsi):
         try:
             await fungsi(update, ctx)
         finally:
+            # tombol lain di pesan yang sama boleh ditekan lagi, agar on/off bisa bolak-balik
+            for k in [k for k in _selesai if k[:3] == kunci[:3]]:
+                del _selesai[k]
             catat(kunci)
     return jalan
 

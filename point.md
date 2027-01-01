@@ -326,3 +326,11 @@
 - Tombol "Pilih Grup" (baris paling bawah menu utama) dan "Anti Culik" tetap ada.
 - Diubah: app/handlers/menu.py. Status: belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 45: Satu tombol on/off (1 Januari 2027)
+
+- Permintaan: tekan sekali aktif (hijau), tekan lagi nonaktif; jangan dua tombol; berlaku di semua.
+- Anti Tautan, Promosi, Spam, Culik, Sambutan (chat pribadi dan grup) serta Sapaan Channel kini satu tombol.
+- Di chat pribadi mengikuti grup/channel aktif; bila grup belum dipilih tombol bertanda putih.
+- Diubah: menu.py, antiganda.py. Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

@@ -6,6 +6,7 @@ from telegram import ForceReply, InlineKeyboardButton as Btn, InlineKeyboardMark
 from telegram.error import TelegramError
 
 from app import jarak
+from app.handlers import channel as kanal
 from app.config import OWNERS, ROOT
 from app.database import grup, save
 from app.panduan import KATEGORI, PANDUAN
@@ -110,16 +111,22 @@ def tombol(kunci, chat):
     satu, baris = [], []
     for cmd in KATEGORI[kunci][1]:
         if cmd in SAKLAR:
-            label = SAKLAR[cmd]
-            if chat.type == "private":
-                nyala = f"x:{cmd}:on"
-                baris.append([Btn(f"🟢 {label}", callback_data=nyala),
-                              Btn(f"🔴 {label}", callback_data=f"x:{cmd}:off")])
-            else:
-                aktif = grup(chat.id)[cmd]
-                satu.append(Btn(f"{'🟢' if aktif else '🔴'} {label}",
+            # satu tombol: hijau = aktif, merah = nonaktif; ditekan untuk membalik
+            gid = jarak.aktif(chat.id) if chat.type == "private" else chat.id
+            if gid:
+                aktif = grup(gid)[cmd]
+                satu.append(Btn(f"{'🟢' if aktif else '🔴'} {SAKLAR[cmd]}",
                                 callback_data=f"x:{cmd}:{'off' if aktif else 'on'}"))
+            else:
+                satu.append(Btn(f"⚪ {SAKLAR[cmd]}", callback_data=f"x:{cmd}"))
             continue
+        if cmd == "sambutchannel" and chat.type == "private":
+            cid = kanal.aktif(chat.id)
+            if cid:
+                nyala = str(cid) not in kanal.data.get("sapa_mati", [])
+                satu.append(Btn(f"{'🟢' if nyala else '🔴'} Sapaan Channel",
+                                callback_data=f"x:{cmd}:{'off' if nyala else 'on'}"))
+                continue
         label = LANGSUNG.get(cmd) or BALASAN.get(cmd) or ISIAN[cmd][0]
         satu.append(Btn(label, callback_data=f"x:{cmd}"))
         if cmd == "jadwal":
@@ -202,20 +209,33 @@ async def klik_perintah(update, ctx):
     if cmd in ISIAN and not arg and chat.type != "private":
         # popup hanya terlihat oleh penekan tombol, sehingga grup tidak penuh pesan
         return await q.answer(f"{ISIAN[cmd][0]}\n\nKetik perintah:\n{PANDUAN[cmd][1][0]}"[:200], show_alert=True)
-    if cmd in SAKLAR and chat.type != "private" and arg in (["on"], ["off"]):
-        # cukup popup dan warna tombol berubah; tidak ada pesan baru di grup
-        grup(chat.id)[cmd] = arg == ["on"]
-        save()
-        await q.answer(f"{'🟢' if arg == ['on'] else '🔴'} {SAKLAR[cmd]} "
-                       f"{'diaktifkan' if arg == ['on'] else 'dinonaktifkan'}")
+    if cmd in SAKLAR:
+        gid = jarak.aktif(user.id) if chat.type == "private" else chat.id
+        if not gid:
+            return await q.answer("Pilih grup dulu lewat tombol Pilih Grup atau /grup.", show_alert=True)
+        if arg in (["on"], ["off"]):
+            # cukup popup dan warna tombol berubah; tidak ada pesan baru
+            grup(gid)[cmd] = arg == ["on"]
+            save()
+            await q.answer(f"{'🟢' if arg == ['on'] else '🔴'} {SAKLAR[cmd]} "
+                           f"{'diaktifkan' if arg == ['on'] else 'dinonaktifkan'}")
+        else:
+            await q.answer()
         return await _tampilkan(q, "grup" if cmd == "sambut" else "aman", chat)
+    if cmd == "sambutchannel" and arg in (["on"], ["off"]) and chat.type == "private":
+        cid = kanal.aktif(user.id)
+        if cid:
+            mati = [c for c in kanal.data.get("sapa_mati", []) if c != str(cid)]
+            kanal.data["sapa_mati"] = mati + ([str(cid)] if arg == ["off"] else [])
+            kanal.simpan_data()
+            await q.answer(f"{'🟢' if arg == ['on'] else '🔴'} Sapaan Channel "
+                           f"{'diaktifkan' if arg == ['on'] else 'dinonaktifkan'}")
+            return await _tampilkan(q, "channel", chat)
     await q.answer()
     if cmd in ISIAN and not arg:
         topik = q.message.message_thread_id if q.message.is_topic_message else None
         return await tanyakan(chat, user, cmd, topik)
     await jalankan(ctx.bot_data["perintah"], ctx, cmd, " ".join(arg), q.message, user, chat)
-    if cmd in SAKLAR:  # segarkan warna tombol
-        await _tampilkan(q, "grup" if cmd == "sambut" else "aman", chat)
 
 
 async def terima_isian(update, ctx):
