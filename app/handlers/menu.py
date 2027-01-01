@@ -6,26 +6,29 @@ from app.config import OWNERS
 from app.panduan import KATEGORI
 from app.utils import blok, kartu, owner
 
-KE_MENU = InlineKeyboardMarkup([[Btn("📋 Menu", callback_data="m:semua")]])
-KE_BERANDA = InlineKeyboardMarkup([[Btn("🏠 Beranda", callback_data="m:beranda")]])
+TOMBOL = InlineKeyboardMarkup([
+    [Btn("🛡 Keamanan", callback_data="m:aman"), Btn("⏰ Grup", callback_data="m:grup")],
+    [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
+    [Btn("📋 Semua Menu", callback_data="m:semua")],
+    [Btn("🏠 Beranda", callback_data="m:beranda")],
+])
 
 
-def beranda():
-    return (kartu("🤖 BERANDA", "Selamat datang di bot moderasi grup.",
-                  "Tekan tombol <b>Menu</b> untuk melihat semua perintah."), KE_MENU)
-
-
-def semua_menu():
-    bagian = [f"<b>【 {judul} 】</b>\n\n" + "\n\n".join(map(blok, daftar))
-              for judul, daftar in KATEGORI.values()]
-    return kartu("📋 SEMUA MENU", *bagian), KE_BERANDA
+def halaman(kunci):
+    if kunci in KATEGORI:
+        judul, daftar = KATEGORI[kunci]
+        return kartu(judul, *map(blok, daftar))
+    if kunci == "semua":
+        bagian = [f"<b>【 {judul} 】</b>\n\n" + "\n\n".join(map(blok, daftar))
+                  for judul, daftar in KATEGORI.values()]
+        return kartu("📋 SEMUA MENU", *bagian)
+    return kartu("🤖 BERANDA", "Selamat datang di bot moderasi grup.",
+                 "Pilih kategori, atau tekan <b>Semua Menu</b>.")
 
 
 @owner
 async def menu(update, ctx):
-    perintah = update.effective_message.text.lower()
-    teks, tombol = semua_menu() if perintah.startswith("/menu") else beranda()
-    await update.effective_chat.send_message(teks, reply_markup=tombol)
+    await update.effective_chat.send_message(halaman("beranda"), reply_markup=TOMBOL)
 
 
 async def klik_menu(update, ctx):
@@ -33,8 +36,7 @@ async def klik_menu(update, ctx):
     if q.from_user.id not in OWNERS:
         return await q.answer("Akses ditolak.", show_alert=True)
     await q.answer()
-    teks, tombol = semua_menu() if q.data == "m:semua" else beranda()
     try:
-        await q.edit_message_text(teks, reply_markup=tombol)
+        await q.edit_message_text(halaman(q.data[2:]), reply_markup=TOMBOL)
     except TelegramError:
-        pass  # tombol ditekan dua kali
+        pass  # halaman sama ditekan dua kali

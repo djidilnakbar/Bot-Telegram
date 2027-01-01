@@ -79,3 +79,7 @@
 
 - `make run` menjalankan bot (dengan update otomatis), `make update` update manual, `make install` pasang library.
 - Butuh `pkg install make`. Kode baru harus di-push ke GitHub.
+
+## Poin 12: Tombol menu
+
+- Tombol kategori (Keamanan, Grup, Moderasi, Alat) tetap ada, ditambah Semua Menu dan Beranda.
