@@ -388,3 +388,18 @@
 - File baru: app/handlers/tautan.py. Diubah: main.py, menu.py, README.md, .gitignore.
 - Status: diuji simulasi dengan tiruan pustaka Telegram, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 51: Error InvalidToken di Termux (1 Januari 2027)
+
+- Error: `telegram.error.InvalidToken: The token isi_token_dari_botfather was rejected by the server`.
+- Penyebab: file `.env` di `~/Bot-Telegram` masih berisi contoh, token asli belum diisi.
+- Solusi: `cd ~/Bot-Telegram && nano .env`, isi BOT_TOKEN dari @BotFather dan OWNER_IDS dengan ID asli, simpan (CTRL+O, Enter, CTRL+X), lalu `make run`.
+- Status: menunggu hasil dari pengguna. Kode tidak diubah.
+
+## Poin 52: .env tetap berisi token (1 Januari 2027)
+
+- Permintaan: token sudah terisi dan .env jangan dihapus, sangat profesional.
+- .env di ZIP sudah berisi token dan ID owner; tidak dihapus. Token tidak ditulis di point.md dan tidak dimasukkan ke .env.example (agar tidak ikut ke GitHub).
+- Salin ke Termux: `unzip -p ~/storage/downloads/bot-telegram-grup.zip bot-telegram-grup/.env > ~/env.baru && mv ~/env.baru ~/Bot-Telegram/.env`, lalu `make run`.
+- Update otomatis tidak menghapus .env (terdaftar di .gitignore).
+- Status: menunggu hasil dari pengguna.
