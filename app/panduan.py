@@ -29,7 +29,7 @@ PANDUAN = {
     "mute": ("Bisukan: m = menit, j = jam, h = hari.", ["/mute @username 10m", "/mute 123456789 10m", "/mute 10m  (balas pesan)"]),
     "unmute": ("Cabut bisu.", ["/unmute @username", "/unmute 123456789", "/unmute  (balas pesan)"]),
     "resetwarn": ("Hapus peringatan.", ["/resetwarn @username", "/resetwarn 123456789", "/resetwarn  (balas pesan)"]),
-    "simpan": ("Simpan catatan.", ["/simpan aturan Dilarang spam"]),
+    "simpan": ("Simpan catatan. Gunakan | bila judul lebih dari satu kata.", ["/simpan aturan Dilarang spam dan promosi.", "/simpan jam operasional | Buka pukul 07.00", "/simpan info  (balas pesan)"]),
     "catatan": ("Lihat daftar catatan.", ["/catatan"]),
     "lihat": ("Baca catatan.", ["/lihat aturan"]),
     "hapuscatatan": ("Hapus catatan.", ["/hapuscatatan aturan"]),

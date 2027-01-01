@@ -121,3 +121,8 @@
 
 - Satu ZIP berisi seluruh proyek terbaru (jadwal WIB). Berisi `.env` (rahasia), jangan dibagikan.
 - Belum ada konfirmasi pengguna bahwa jadwal sudah berjalan di grup asli.
+
+## Poin 21: Catatan
+
+- Keluhan: yang terbaca hanya kalimat depan. Isi kini disimpan utuh dan ditampilkan saat disimpan serta di `/catatan`.
+- Judul banyak kata pakai `|`; bisa juga balas pesan dengan `/simpan judul`.
