@@ -1,0 +1,81 @@
+# Catatan Diskusi: Bot Telegram Moderasi Grup
+
+> Untuk lanjut di akun lain: unggah `point.md`, `bot.py`, dan `requirements.txt`, lalu tulis "lanjutkan diskusi".
+
+## Poin 1: Permintaan awal (1 Januari 2027)
+
+- Bahasa: Python, bot Telegram.
+- Fitur: sambutan member, antilink, anti promosi sangat ketat, catatan, kalkulator, anti spam, buka/tutup grup otomatis sesuai jam, pengumuman, sematkan pesan, ban, kick, bisukan, menu.
+- Tampilan profesional, rapi, jarak 1 baris tiap item.
+- Akses perintah hanya ID: 8292303373 dan 5129236824.
+
+## Poin 2: Hasil versi 1
+
+- File: `bot.py`, `requirements.txt` (data tersimpan di `data.json`).
+- Zona waktu WIB.
+- Anti promosi: link, pesan terusan, mention, nomor telepon, kontak/story, via bot, kata promosi (bisa diubah).
+- 3 peringatan = bisu 60 menit.
+- Anti spam: lebih dari 5 pesan/8 detik atau pesan sama 3x/60 detik = bisu 10 menit.
+- Owner dan admin grup tidak kena filter.
+- Token tidak dicatat di sini. Ada di `bot.py`; disarankan diganti lewat @BotFather.
+
+## Cara menjalankan (Termux / PC)
+
+1. `pip install -r requirements.txt`
+2. `python main.py`
+3. Jadikan bot admin grup (hapus pesan, blokir user, sematkan pesan).
+
+## Status
+
+- Belum diuji di grup Telegram asli.
+
+## Poin 3: Gabung ZIP
+
+- Semua file digabung menjadi `bot-telegram-grup.zip`.
+- Untuk lanjut di akun lain cukup unggah ZIP ini. ZIP berisi token di `bot.py`, jadi jangan dibagikan ke orang lain.
+
+## Poin 4: Kode dipisah per file
+
+- Struktur: `main.py`, `app/config.py`, `app/database.py`, `app/utils.py`, `app/handlers/` (satu file per fitur).
+- Token dan ID owner dipindah ke `.env`; contoh di `.env.example`; `.gitignore` mencegah `.env` ikut ter-upload ke Git.
+- `bot.py` tidak dipakai lagi. ZIP berisi `.env`, jadi jangan dibagikan.
+
+## Poin 5: Cara menjalankan di Termux
+
+1. `pkg update && pkg upgrade -y`
+2. `pkg install python unzip nano -y`
+3. `termux-setup-storage`
+4. `cp ~/storage/downloads/bot-telegram-grup.zip ~ && cd ~ && unzip bot-telegram-grup.zip`
+5. `cd bot-telegram-grup && pip install -r requirements.txt`
+6. `nano .env` (isi token baru)
+7. `termux-wake-lock && python main.py`
+
+## Poin 6: Error di Termux
+
+- `cp: cannot stat ... bot-telegram-grup.zip`: ZIP tidak ada di folder Download (belum diunduh, beda nama, atau beda folder). Update paket sudah berhasil.
+- Solusi: cari file dengan `find /sdcard -name 'bot-telegram-grup*.zip'`, lalu ekstrak. Menunggu hasil dari pengguna.
+
+## Poin 7: Teks contoh dirapikan
+
+- Panduan terpusat di `app/panduan.py`: keterangan + contoh per perintah, bisa disalin sekali ketuk.
+- Dipakai di menu dan pesan "CARA PAKAI".
+
+## Poin 8: Menu dan update otomatis
+
+- `/start` = Beranda (tombol Menu). `/menu` = semua perintah sekaligus (tombol Beranda).
+- `run.sh`: cek GitHub tiap 60 detik, pasang update, nyalakan ulang bot. `.env` dan `data.json` tidak ikut Git.
+- Repo GitHub disarankan private. Jalankan dengan `bash run.sh`.
+
+## Poin 9: Repo publik
+
+- Ditambah `README.md`; `.gitignore` mengecualikan `.env`, `data.json`, `point.md`, ZIP.
+- Aktifkan 2FA GitHub karena update terpasang otomatis.
+
+## Poin 10: Pasang lewat git clone
+
+- Setelah kode ada di GitHub: `git clone https://github.com/USERNAME/REPO.git`, salin `.env`, lalu `bash run.sh`.
+
+## Poin 11: Makefile
+
+- `make run` menjalankan bot (dengan update otomatis), `make update` update manual, `make install` pasang library.
+- Butuh `pkg install make`. Kode baru harus di-push ke GitHub.

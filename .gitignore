@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+env.bak
+data.json
+data.tmp
+point.md
+*.zip
+__pycache__/
+*.pyc
