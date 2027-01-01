@@ -389,3 +389,18 @@
 - File baru: app/handlers/balas.py. Diubah: main.py, menu.py, panduan.py, README.md, .gitignore.
 - Status: diuji dengan simulasi (21 pemeriksaan lulus), belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 51: Error InvalidToken di Termux (1 Januari 2027)
+
+- Screenshot: `telegram.error.InvalidToken`, token yang terbaca masih `isi_token_dari_botfather` (contoh).
+- Penyebab: `.env` di folder `~/Bot-Telegram` belum diisi token asli. Bukan karena fitur baru.
+- Solusi: `cd ~/Bot-Telegram`, `nano .env`, isi `BOT_TOKEN` dari @BotFather dan `OWNER_IDS`, simpan, lalu `make run`.
+- Jangan kirim atau screenshot isi token.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 52: Token dan ID tetap dipertahankan (1 Januari 2027)
+
+- Permintaan: token dan ID jangan dihapus, sama seperti ZIP 25.
+- Dicek: `.env` di ZIP terbaru sama persis dengan ZIP 25.
+- `.env` tidak ikut GitHub (`.gitignore`), jadi folder hasil `git clone` harus disalin `.env`-nya dari ZIP.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
