@@ -41,9 +41,9 @@ async def jawab_hitung(update, expr):
     try:
         await balas(update, "🧮 KALKULATOR", f"{esc(expr.strip())} = <b>{hitung(expr)}</b>")
     except ZeroDivisionError:
-        await balas(update, "🧮 KALKULATOR", "Tidak bisa dibagi nol.")
+        await balas(update, "🧮 KALKULATOR", "Pembagian dengan angka nol tidak dapat dilakukan.")
     except (ValueError, SyntaxError, OverflowError, RecursionError):
-        await balas(update, "🧮 KALKULATOR", "Format tidak valid. Contoh: 1 + 1")
+        await balas(update, "🧮 KALKULATOR", "Format perhitungan tidak valid.", "Contoh: <code>1 + 1</code>")
 
 
 @owner

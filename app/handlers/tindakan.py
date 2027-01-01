@@ -10,11 +10,11 @@ from app.handlers.pengguna import cari_target
 from app.utils import bantuan, balas, daftar_admin, nama, owner
 
 HASIL = {
-    "ban": ("⛔ ANGGOTA DIBLOKIR", "Telah dikeluarkan secara permanen dari grup."),
-    "unban": ("✅ BLOKIR DICABUT", "Sudah dapat bergabung kembali ke grup."),
-    "kick": ("🚪 ANGGOTA DIKELUARKAN", "Telah dikeluarkan dari grup."),
-    "mute": ("🔇 AKSES DIBATASI", "Untuk sementara tidak dapat mengirim pesan."),
-    "unmute": ("🔊 AKSES DIPULIHKAN", "Sudah dapat mengirim pesan kembali."),
+    "ban": ("⛔ ANGGOTA DIBLOKIR", "Anggota telah dikeluarkan secara permanen dari grup."),
+    "unban": ("✅ BLOKIR DICABUT", "Anggota sudah dapat bergabung kembali ke grup."),
+    "kick": ("🚪 ANGGOTA DIKELUARKAN", "Anggota telah dikeluarkan dari grup."),
+    "mute": ("🔇 AKSES DIBATASI", "Hak mengirim pesan telah dibatasi."),
+    "unmute": ("🔊 AKSES DIPULIHKAN", "Hak mengirim pesan telah dipulihkan."),
     "resetwarn": ("🧹 PERINGATAN DIHAPUS", "Catatan peringatan telah dibersihkan."),
 }
 
@@ -25,12 +25,12 @@ async def tindak(update, ctx):
     cmd = msg.text.split()[0][1:].split("@")[0].lower()
     uid, user, args, gagal = await cari_target(update, ctx)
     if gagal:
-        return await balas(update, "ℹ️ INFO", gagal)
+        return await balas(update, "ℹ️ INFORMASI", gagal)
     if not uid:
         return await bantuan(update, cmd)
     label = nama(user) if user else f"<code>{uid}</code>"
     if cmd in ("ban", "kick", "mute") and (uid in OWNERS or uid in await daftar_admin(chat)):
-        return await balas(update, "⛔ DITOLAK", "Owner dan admin tidak bisa ditindak.")
+        return await balas(update, "⛔ TINDAKAN DITOLAK", "Pemilik dan admin grup tidak dapat dikenai tindakan.")
 
     info = ""
     if cmd == "ban":
@@ -48,7 +48,8 @@ async def tindak(update, ctx):
                 return await bantuan(update, "mute")
             menit = int(m[1]) * {"m": 1, "j": 60, "h": 1440}[m[2]]
         await bisukan(chat, uid, menit)
-        info = f"Durasi: {args[0] if args else 'permanen'}"
+        satuan = {"m": "menit", "j": "jam", "h": "hari"}
+        info = f"Durasi: {m[1] + ' ' + satuan[m[2]] if args else 'tanpa batas waktu'}"
     elif cmd == "unmute":
         await chat.restrict_member(uid, ChatPermissions.all_permissions())
     elif cmd == "resetwarn":

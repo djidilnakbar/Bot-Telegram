@@ -56,12 +56,12 @@ def owner(func=None, *, hanya_grup=False):
             if not user or user.id not in OWNERS:
                 return
             if hanya_grup and chat.type == "private":
-                return await balas(update, "ℹ️ INFO", "Perintah ini hanya untuk grup.")
+                return await balas(update, "ℹ️ INFORMASI", "Perintah ini hanya dapat digunakan di dalam grup.")
             try:
                 await f(update, ctx)
             except TelegramError as e:
                 await balas(update, "❌ GAGAL", esc(e.message),
-                            "Pastikan bot sudah menjadi admin dengan izin lengkap.")
+                            "Mohon pastikan bot telah menjadi admin dengan izin lengkap.")
             except Exception as e:  # jangan diam: laporkan ke owner
                 log.error("Perintah gagal", exc_info=e)
                 await balas(update, "❌ GAGAL", esc(f"{type(e).__name__}: {e}"))
@@ -88,4 +88,4 @@ def blok(cmd):
 
 
 async def bantuan(update, cmd):
-    await balas(update, "ℹ️ CARA PAKAI", blok(cmd))
+    await balas(update, "ℹ️ PANDUAN PENGGUNAAN", blok(cmd))

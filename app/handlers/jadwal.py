@@ -51,7 +51,8 @@ async def atur_grup(bot, chat_id, buka):
             baris.append(f"🕒 Jam operasional: <b>{jam[0]} - {jam[1]} {zona()}</b>")
     else:
         judul = "🔒 GRUP TELAH DITUTUP"
-        baris = ["Sesi diskusi telah berakhir.", "Terima kasih atas partisipasi Anda."]
+        baris = ["Sesi diskusi untuk saat ini telah berakhir.",
+                 "Terima kasih atas partisipasi Anda."]
         if jam:
             baris.append(f"🕒 Grup dibuka kembali pukul <b>{jam[0]} {zona()}</b>.")
     await bot.send_message(chat_id, kartu(judul, *baris),
@@ -68,15 +69,15 @@ async def klik_buka(update, ctx):
     """Tombol pada pesan penutupan: owner tetap bisa membuka walau tidak bisa mengetik."""
     q, chat = update.callback_query, update.effective_chat
     if q.from_user.id not in OWNERS:
-        return await q.answer("Tombol ini khusus owner bot.", show_alert=True)
-    await q.answer("Membuka grup...")
+        return await q.answer("🔒 AKSES TERBATAS\n\nMohon maaf, tombol ini hanya dapat digunakan oleh pengelola bot.", show_alert=True)
+    await q.answer("Permintaan diterima. Grup sedang dibuka.")
     try:
         await atur_grup(ctx.bot, chat.id, True)
         await q.edit_message_reply_markup(None)
     except Exception as e:
         log.error("Gagal membuka %s", chat.id, exc_info=e)
         await chat.send_message(kartu("❌ GAGAL MEMBUKA GRUP", esc(e),
-                                      "Pastikan bot admin dengan izin <b>Blokir/Batasi pengguna</b>."))
+                                      "Mohon pastikan bot berstatus admin dengan izin <b>Blokir/Batasi pengguna</b>."))
 
 
 @owner(hanya_grup=True)
@@ -85,7 +86,7 @@ async def jadwal(update, ctx):
     if ctx.args == ["off"]:
         g["jadwal"] = g["jadwal_state"] = None
         save()
-        return await balas(update, "⏰ JADWAL DINONAKTIFKAN", "Buka dan tutup otomatis telah dihentikan.")
+        return await balas(update, "⏰ JADWAL DINONAKTIFKAN", "Pembukaan dan penutupan grup secara otomatis telah dihentikan.")
     try:
         # terima "07:00 - 23:00", "07:00-23:00", atau "07:00 23:00"
         cocok = re.fullmatch(r"(\d{1,2}:\d{2})(?:\s*[-–—]\s*|\s+)(\d{1,2}:\d{2})", " ".join(ctx.args))
@@ -98,8 +99,8 @@ async def jadwal(update, ctx):
         return await bantuan(update, "jadwal")
     saya = await update.effective_chat.get_member(ctx.bot.id)
     if not getattr(saya, "can_restrict_members", False):
-        return await balas(update, "❌ IZIN KURANG",
-                           "Jadikan bot admin dengan izin <b>Blokir/Batasi pengguna</b>, lalu ulangi.")
+        return await balas(update, "❌ IZIN BELUM LENGKAP",
+                           "Mohon jadikan bot sebagai admin dengan izin <b>Blokir/Batasi pengguna</b>, lalu ulangi perintah.")
     g["jadwal"], g["jadwal_state"] = [a, b], None
     save()
     await balas(update, "⏰ JADWAL OPERASIONAL GRUP",

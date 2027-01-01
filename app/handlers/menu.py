@@ -21,9 +21,10 @@ def halaman(kunci):
     if kunci == "semua":
         bagian = [f"<b>【 {judul} 】</b>\n\n" + "\n\n".join(map(blok, daftar))
                   for judul, daftar in KATEGORI.values()]
-        return kartu("📋 SEMUA MENU", *bagian)
-    return kartu("🤖 BERANDA", "Selamat datang di bot moderasi grup.",
-                 "Pilih kategori, atau tekan <b>Semua Menu</b>.")
+        return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)
+    return kartu("🤖 PUSAT KENDALI GRUP", "Selamat datang di layanan moderasi grup.",
+                 "Silakan pilih kategori di bawah ini, atau tekan <b>Semua Menu</b> "
+                 "untuk melihat seluruh perintah.")
 
 
 @owner
@@ -34,7 +35,7 @@ async def menu(update, ctx):
 async def klik_menu(update, ctx):
     q = update.callback_query
     if q.from_user.id not in OWNERS:
-        return await q.answer("Akses ditolak.", show_alert=True)
+        return await q.answer("🔒 AKSES TERBATAS\n\nMohon maaf, tombol ini hanya dapat digunakan oleh pengelola bot.", show_alert=True)
     await q.answer()
     try:
         await q.edit_message_text(halaman(q.data[2:]), reply_markup=TOMBOL)

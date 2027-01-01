@@ -2,6 +2,10 @@
 from app.database import grup, save
 from app.utils import zona, bantuan, balas, esc, owner
 
+NAMA = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
+        "antispam": "Anti Spam", "sambut": "Sambutan Anggota Baru"}
+
+
 @owner(hanya_grup=True)
 async def saklar(update, ctx):
     fitur = update.effective_message.text.split()[0][1:].split("@")[0].lower()
@@ -9,18 +13,22 @@ async def saklar(update, ctx):
         return await bantuan(update, fitur)
     grup(update.effective_chat.id)[fitur] = ctx.args[0].lower() == "on"
     save()
-    await balas(update, "✅ TERSIMPAN", f"{fitur}: <b>{ctx.args[0].upper()}</b>")
+    await balas(update, "✅ PENGATURAN DIPERBARUI",
+                f"Fitur <b>{NAMA[fitur]}</b> kini "
+                f"{'diaktifkan' if ctx.args[0].lower() == 'on' else 'dinonaktifkan'}.")
 
 
 @owner(hanya_grup=True)
 async def status(update, ctx):
     g = grup(update.effective_chat.id)
-    on = lambda v: "🟢 Aktif" if v else "🔴 Mati"
+    on = lambda v: "🟢 Aktif" if v else "🔴 Nonaktif"
     j = g["jadwal"]
     await balas(update, "📊 STATUS GRUP",
-                f"Anti link: {on(g['antilink'])}", f"Anti promosi: {on(g['antipromo'])}",
-                f"Anti spam: {on(g['antispam'])}", f"Sambutan: {on(g['sambut'])}",
-                f"Jadwal: {f'{j[0]} - {j[1]} {zona()}' if j else 'mati'}")
+                "<b>Perlindungan</b>\n"
+                f"• Anti tautan: {on(g['antilink'])}\n• Anti promosi: {on(g['antipromo'])}\n"
+                f"• Anti spam: {on(g['antispam'])}",
+                f"<b>Layanan</b>\n• Sambutan anggota: {on(g['sambut'])}\n"
+                f"• Jadwal operasional: {f'{j[0]} - {j[1]} {zona()}' if j else '🔴 Nonaktif'}")
 
 
 @owner(hanya_grup=True)
@@ -31,19 +39,19 @@ async def tambahkata(update, ctx):
     if k not in g["kata"]:
         g["kata"].append(k)
         save()
-    await balas(update, "✅ DITAMBAHKAN", esc(k))
+    await balas(update, "✅ KATA DITAMBAHKAN", f"<b>{esc(k)}</b> telah dimasukkan ke daftar kata terlarang.")
 
 
 @owner(hanya_grup=True)
 async def hapuskata(update, ctx):
     g, k = grup(update.effective_chat.id), " ".join(ctx.args).lower()
     if k not in g["kata"]:
-        return await balas(update, "ℹ️ INFO", "Kata tidak ada di daftar.")
+        return await balas(update, "ℹ️ INFORMASI", "Kata tersebut tidak terdapat dalam daftar.")
     g["kata"].remove(k)
     save()
-    await balas(update, "🗑 DIHAPUS", esc(k))
+    await balas(update, "🗑 KATA DIHAPUS", f"<b>{esc(k)}</b> telah dikeluarkan dari daftar kata terlarang.")
 
 
 @owner(hanya_grup=True)
 async def daftarkata(update, ctx):
-    await balas(update, "🚫 KATA TERLARANG", esc(", ".join(grup(update.effective_chat.id)["kata"])))
+    await balas(update, "🚫 DAFTAR KATA TERLARANG", esc(", ".join(grup(update.effective_chat.id)["kata"])))

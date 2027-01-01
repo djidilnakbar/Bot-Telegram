@@ -53,7 +53,7 @@ async def cari_target(update, ctx):
         user = await _dari_id(chat, uid) if uid else None
         if user and (user.username or "").lower() == kunci:
             return uid, user, args, None
-        return None, None, args, "Username belum dikenal bot. Gunakan ID atau balas pesannya."
+        return None, None, args, "Username tersebut belum dikenali. Silakan gunakan ID atau balas pesan anggota."
 
     if args and args[0].isdigit() and len(args[0]) >= 5:
         uid = int(args.pop(0))

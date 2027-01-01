@@ -34,23 +34,23 @@ def pelanggaran(msg, g):
     teks = bersihkan(msg.text or msg.caption or "")
     tipe = {e.type for e in (*msg.entities, *msg.caption_entities)}
     if g["antilink"] and (tipe & {"url", "text_link"} or RE_LINK.search(teks)):
-        return "Mengirim link"
+        return "Pengiriman tautan"
     if not g["antipromo"]:
         return None
     if msg.forward_origin:
-        return "Pesan terusan"
+        return "Pengiriman pesan terusan"
     if msg.via_bot or msg.reply_markup:
-        return "Promosi lewat bot/tombol"
+        return "Promosi melalui bot atau tombol"
     if msg.contact or msg.story:
-        return "Membagikan kontak/story"
+        return "Pembagian kontak atau story"
     if "mention" in tipe:
-        return "Mention username"
+        return "Penyebutan username"
     if RE_NOMOR.search(teks):
-        return "Membagikan nomor telepon"
+        return "Pembagian nomor telepon"
     for varian in (teks, teks.translate(LEET)):
         for k in g["kata"]:
             if re.search(rf"(?<!\w){re.escape(k)}(?!\w)", varian):
-                return "Kata promosi"
+                return "Penggunaan kata promosi"
     return None
 
 

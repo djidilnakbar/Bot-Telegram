@@ -25,6 +25,6 @@ async def sematkan(update, ctx):
     else:
         return await bantuan(update, "pin")
     if cmd == "pin":
-        await balas(update, "PESAN DISEMATKAN", "Pesan telah disematkan.")
+        await balas(update, "📌 PESAN DISEMATKAN", "Pesan telah berhasil disematkan.")
     else:
-        await balas(update, "SEMATAN DILEPAS", "Sematan telah diperbarui.")
+        await balas(update, "📍 SEMATAN DILEPAS", "Sematan grup telah berhasil diperbarui.")

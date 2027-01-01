@@ -23,7 +23,7 @@ async def simpan(update, ctx):
     if not judul or not isi:
         return await bantuan(update, "simpan")
     if len(judul) > 50 or len(isi) > 3500:
-        return await balas(update, "ℹ️ INFO", "Judul maksimal 50 karakter, isi maksimal 3500 karakter.")
+        return await balas(update, "ℹ️ INFORMASI", "Judul dibatasi 50 karakter dan isi dibatasi 3500 karakter.")
     grup(update.effective_chat.id)["catatan"][judul] = isi
     save()
     await balas(update, "✅ CATATAN DISIMPAN", f"📌 <b>{esc(judul.upper())}</b>", esc(isi))
@@ -33,7 +33,7 @@ async def simpan(update, ctx):
 async def catatan(update, ctx):
     semua = grup(update.effective_chat.id)["catatan"]
     if not semua:
-        return await balas(update, "🗒 DAFTAR CATATAN", "Belum ada catatan.")
+        return await balas(update, "🗒 DAFTAR CATATAN", "Belum terdapat catatan yang tersimpan.")
     halaman, panjang = [], 0
     for judul, isi in semua.items():  # pecah agar tidak melebihi batas Telegram
         if halaman and panjang + len(isi) > 3500:
@@ -48,11 +48,11 @@ async def catatan(update, ctx):
 async def lihat(update, ctx):
     k = " ".join(ctx.args).lower()  # judul boleh lebih dari satu kata
     isi = grup(update.effective_chat.id)["catatan"].get(k)
-    await balas(update, f"🗒 {esc(k.upper())}", esc(isi) if isi else "Catatan tidak ditemukan.")
+    await balas(update, f"🗒 {esc(k.upper())}", esc(isi) if isi else "Catatan yang Anda cari tidak ditemukan.")
 
 
 @owner
 async def hapuscatatan(update, ctx):
     ada = grup(update.effective_chat.id)["catatan"].pop(" ".join(ctx.args).lower(), None)
     save()
-    await balas(update, "🗒 CATATAN", "Dihapus." if ada else "Catatan tidak ditemukan.")
+    await balas(update, "🗒 CATATAN", "Catatan telah berhasil dihapus." if ada else "Catatan yang Anda cari tidak ditemukan.")

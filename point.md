@@ -170,3 +170,10 @@
 - Sematan terbaru tetap disimpan.
 - Batas Telegram: dokumentasi menyebut 48 jam, tetapi juga menyebut bot admin dengan izin hapus dapat menghapus pesan apa pun di supergrup. Pesan lebih dari 48 jam perlu dites di grup asli.
 - Status: diuji dengan simulasi, belum diuji di grup asli.
+
+## Poin 27: Semua teks dibuat sangat profesional dan rapi
+
+- Permintaan (dengan screenshot popup "Akses ditolak."): teks sangat profesional dan rapi.
+- Popup kini: "AKSES TERBATAS - tombol ini hanya untuk pengelola bot".
+- Menu, panduan, status, teguran, dan notifikasi dirapikan dengan bahasa baku.
+- Popup muncul karena akun penekan tombol tidak ada di `OWNER_IDS`.

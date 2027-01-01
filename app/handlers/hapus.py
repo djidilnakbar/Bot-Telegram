@@ -74,8 +74,8 @@ async def _boleh_hapus(ctx, chat_id, topik):
     saya = await ctx.bot.get_chat_member(chat_id, ctx.bot.id)
     if getattr(saya, "can_delete_messages", False):
         return True
-    await lapor(ctx, chat_id, topik, "❌ IZIN KURANG",
-                "Jadikan bot admin dengan izin <b>Hapus pesan</b>, lalu ulangi.")
+    await lapor(ctx, chat_id, topik, "❌ IZIN BELUM LENGKAP",
+                "Mohon jadikan bot sebagai admin dengan izin <b>Hapus pesan</b>, lalu ulangi perintah.")
     return False
 
 
@@ -116,7 +116,7 @@ async def hapus(update, ctx):
         _, gagal = await hapus_banyak(ctx.bot, chat_id, [*ids, msg.message_id])
         if gagal:
             await lapor(ctx, chat_id, riwayat.topik(msg), "❌ GAGAL",
-                        "Pesan tidak dapat dihapus, biasanya karena sudah lebih dari 48 jam.")
+                        "Pesan tidak dapat dihapus karena dibatasi oleh Telegram, umumnya akibat usia pesan melebihi 48 jam.")
         return
 
     t = riwayat.topik(msg)
@@ -140,15 +140,15 @@ async def purge(update, ctx):
     if not await _boleh_hapus(ctx, chat_id, t):
         return
     if _terlalu_lama(r):
-        return await lapor(ctx, chat_id, t, "ℹ️ INFO",
-                           "Pesan tersebut sudah lebih dari 48 jam. Balas pesan yang lebih baru.")
+        return await lapor(ctx, chat_id, t, "ℹ️ INFORMASI",
+                           "Pesan tersebut telah berusia lebih dari 48 jam. Silakan balas pesan yang lebih baru.")
     if msg.chat.is_forum:
         ids = [i for i, v in riwayat.daftar(chat_id).items()
                if r.message_id <= i <= msg.message_id and v[2] == t] + [r.message_id]
     else:
         ids = range(r.message_id, msg.message_id)
     if len(ids) > MAKS_RENTANG:
-        return await lapor(ctx, chat_id, t, "ℹ️ INFO", f"Maksimal {MAKS_RENTANG} pesan sekali jalan.")
+        return await lapor(ctx, chat_id, t, "ℹ️ INFORMASI", f"Pembersihan dibatasi maksimal {MAKS_RENTANG} pesan dalam satu proses.")
     await _selesai(ctx, msg, list(ids), "🧹 PEMBERSIHAN SELESAI")
 
 
@@ -161,7 +161,7 @@ async def hapususer(update, ctx):
     else:
         uid, user, _, pesan_gagal = await cari_target(update, ctx)
         if pesan_gagal:
-            return await lapor(ctx, msg.chat_id, riwayat.topik(msg), "ℹ️ INFO", pesan_gagal)
+            return await lapor(ctx, msg.chat_id, riwayat.topik(msg), "ℹ️ INFORMASI", pesan_gagal)
         if not uid:
             return await bantuan(update, "hapususer")
         label = esc(user.full_name) if user else f"<code>{uid}</code>"
@@ -179,14 +179,14 @@ async def hapussemua(update, ctx):
     msg = update.effective_message
     if not await _boleh_hapus(ctx, msg.chat_id, riwayat.topik(msg)):
         return
-    tombol = InlineKeyboardMarkup([[Btn("✅ Ya, hapus semua", callback_data="h:ya"),
+    tombol = InlineKeyboardMarkup([[Btn("✅ Ya, Hapus Semua", callback_data="h:ya"),
                                     Btn("✖️ Batal", callback_data="h:batal")]])
     tanya = await ctx.bot.send_message(
         msg.chat_id, message_thread_id=riwayat.topik(msg), reply_markup=tombol,
         text=kartu("⚠️ KONFIRMASI HAPUS SEMUA",
                    "Seluruh pesan di grup ini akan dihapus, di semua topik (kecuali sematan terbaru).",
                    "<b>Tindakan ini tidak dapat dibatalkan.</b>",
-                   f"Berlaku {BATAS_KONFIRMASI} detik."))
+                   f"Konfirmasi berlaku selama {BATAS_KONFIRMASI} detik."))
     ctx.chat_data.setdefault("konfirmasi", {})[tanya.message_id] = (
         update.effective_user.id, time.time() + BATAS_KONFIRMASI, msg.message_id)
     ctx.job_queue.run_once(hapus_pesan, BATAS_KONFIRMASI, data=(msg.chat_id, [tanya.message_id, msg.message_id]),
@@ -199,18 +199,18 @@ async def klik_hapus(update, ctx):
     antre = ctx.chat_data.get("konfirmasi", {})
     data = antre.get(tanya.message_id)
     if q.from_user.id not in OWNERS or (data and q.from_user.id != data[0]):
-        return await q.answer("Akses ditolak.", show_alert=True)
+        return await q.answer("🔒 AKSES TERBATAS\n\nMohon maaf, tombol ini hanya dapat digunakan oleh pengelola bot.", show_alert=True)
     if not data or time.time() > data[1]:
-        return await q.answer("Konfirmasi sudah kedaluwarsa.", show_alert=True)
+        return await q.answer("Waktu konfirmasi telah berakhir. Silakan kirim ulang perintah.", show_alert=True)
     del antre[tanya.message_id]  # cegah tombol ditekan dua kali
     for job in ctx.job_queue.get_jobs_by_name(f"konfirmasi:{chat_id}:{tanya.message_id}"):
         job.schedule_removal()
     await q.answer()
     try:
         if q.data != "h:ya":
-            await q.edit_message_text(kartu("✖️ DIBATALKAN", "Tidak ada pesan yang dihapus."))
+            await q.edit_message_text(kartu("✖️ DIBATALKAN", "Permintaan dibatalkan. Tidak ada pesan yang dihapus."))
         else:
-            await q.edit_message_text(kartu("⏳ MEMBERSIHKAN", "Mohon tunggu sebentar."))
+            await q.edit_message_text(kartu("⏳ MEMBERSIHKAN", "Proses pembersihan sedang berlangsung. Mohon menunggu."))
             riwayat.buang(chat_id, [data[2]])
             akhir = tanya.message_id
             sematan = (await ctx.bot.get_chat(chat_id)).pinned_message
