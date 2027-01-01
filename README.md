@@ -19,7 +19,7 @@ pkg install -y python python-pip git nano make
 git clone https://github.com/USERNAME/REPO.git
 cd REPO
 make install
-nano .env
+make setup
 make run
 ```
 
@@ -60,7 +60,7 @@ Jangan pernah mengunggah file `.env`.
 
 ## 🛠 Perintah Make
 
-`make install`, `make run`, `make update`
+`make install`, `make setup`, `make run`, `make update`
 
 ## Channel
 

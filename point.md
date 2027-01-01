@@ -404,3 +404,19 @@
 - Dicek: `.env` di ZIP terbaru sama persis dengan ZIP 25.
 - `.env` tidak ikut GitHub (`.gitignore`), jadi folder hasil `git clone` harus disalin `.env`-nya dari ZIP.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 53: Perbaikan profesional InvalidToken (1 Januari 2027)
+
+- Penyebab: `.env` di `~/Bot-Telegram` masih berisi token contoh. `.env` di ZIP tidak berisi contoh itu.
+- Baru: `atur.py` (`make setup`) mengisi token tanpa ditampilkan, memeriksanya ke Telegram, menyimpan `.env` (izin 600).
+- Token contoh/salah format ditolak sebelum bot jalan; token tidak lagi tercetak di pesan error; `run.sh` tidak mengulang terus bila konfigurasi salah.
+- Baru: app/validasi.py. Diubah: app/config.py, main.py, run.sh, Makefile, README.md.
+- `.env`, token, dan ID tidak diubah.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 54: Samakan token dan ID dengan ZIP 25 (1 Januari 2027)
+
+- Permintaan: token dan ID sama seperti ZIP 25.
+- `.env` versi terbaru dibandingkan dengan ZIP 25 dan disamakan; format lolos pemeriksaan.
+- Pasang di Termux: `unzip -o -j ~/storage/downloads/bot-telegram-grup.zip bot-telegram-grup/.env -d ~/Bot-Telegram`
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

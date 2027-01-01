@@ -1,6 +1,9 @@
 """Titik masuk bot: python main.py"""
+import sys
+
 from telegram import Update
 from telegram.constants import ParseMode
+from telegram.error import InvalidToken
 from telegram.ext import (Application, CallbackQueryHandler, ChatMemberHandler,
                           CommandHandler, Defaults, MessageHandler, filters)
 
@@ -9,6 +12,7 @@ from app.antiganda import kunci_tunggal, sekali
 from app.handlers.grup import pilih_grup
 from app.jarak import klik_grup
 from app.config import TOKEN, log
+from app.validasi import KODE_KONFIG
 from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
                                 rekam_pesan, simpan_riwayat)
 from app.handlers.balas import (balas_tautan, pesan_tautan, terima_balasan,
@@ -90,7 +94,11 @@ def main():
     app.job_queue.run_repeating(cek_antrian, interval=20, first=10,
                                 job_kwargs={"misfire_grace_time": 20, "coalesce": True})
     log.info("Bot berjalan...")
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
+    try:
+        app.run_polling(allowed_updates=Update.ALL_TYPES)
+    except InvalidToken:  # pesan asli memuat token, jadi tidak dicetak
+        log.error("Token ditolak Telegram. Jalankan: python atur.py")
+        sys.exit(KODE_KONFIG)
 
 
 if __name__ == "__main__":
