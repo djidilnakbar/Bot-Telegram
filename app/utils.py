@@ -27,6 +27,12 @@ def kartu(judul, *baris):
     return f"<b>{judul}</b>\n━━━━━━━━━━━━━━━\n\n" + "\n\n".join(baris)
 
 
+def tandai_gagal(msg, salah=False):
+    """Beri tahu pemroses isian bahwa perintah belum berhasil."""
+    if getattr(msg, "dari_isian", False):
+        msg.gagal, msg.salah = True, salah
+
+
 async def balas(update, judul, *baris):
     msg = update.effective_message
     target = msg.reply_to_message
@@ -60,10 +66,12 @@ def owner(func=None, *, hanya_grup=False):
             try:
                 await f(update, ctx)
             except TelegramError as e:
+                tandai_gagal(msg)
                 await balas(update, "❌ GAGAL", esc(e.message),
                             "Mohon pastikan bot telah menjadi admin dengan izin lengkap.")
             except Exception as e:  # jangan diam: laporkan ke owner
                 log.error("Perintah gagal", exc_info=e)
+                tandai_gagal(msg)
                 await balas(update, "❌ GAGAL", esc(f"{type(e).__name__}: {e}"))
         return jalan
     return bungkus(func) if func else bungkus
@@ -88,4 +96,7 @@ def blok(cmd):
 
 
 async def bantuan(update, cmd):
+    msg = update.effective_message
+    if getattr(msg, "dari_isian", False):  # jangan suruh mengetik perintah; tanyakan ulang
+        return tandai_gagal(msg, salah=True)
     await balas(update, "ℹ️ PANDUAN PENGGUNAAN", blok(cmd))

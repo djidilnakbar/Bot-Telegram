@@ -1,6 +1,6 @@
 """Catatan grup."""
 from app.database import grup, save
-from app.utils import bantuan, balas, esc, isi_perintah, owner
+from app.utils import bantuan, balas, esc, isi_perintah, owner, tandai_gagal
 
 def urai(update):
     """Kembalikan (judul, isi). Isi selalu disimpan utuh, termasuk baris baru."""
@@ -23,6 +23,7 @@ async def simpan(update, ctx):
     if not judul or not isi:
         return await bantuan(update, "simpan")
     if len(judul) > 50 or len(isi) > 3500:
+        tandai_gagal(update.effective_message)
         return await balas(update, "ℹ️ INFORMASI", "Judul dibatasi 50 karakter dan isi dibatasi 3500 karakter.")
     grup(update.effective_chat.id)["catatan"][judul] = isi
     save()
@@ -48,6 +49,8 @@ async def catatan(update, ctx):
 async def lihat(update, ctx):
     k = " ".join(ctx.args).lower()  # judul boleh lebih dari satu kata
     isi = grup(update.effective_chat.id)["catatan"].get(k)
+    if not isi:
+        tandai_gagal(update.effective_message)
     await balas(update, f"🗒 {esc(k.upper())}", esc(isi) if isi else "Catatan yang Anda cari tidak ditemukan.")
 
 
@@ -55,4 +58,6 @@ async def lihat(update, ctx):
 async def hapuscatatan(update, ctx):
     ada = grup(update.effective_chat.id)["catatan"].pop(" ".join(ctx.args).lower(), None)
     save()
+    if not ada:
+        tandai_gagal(update.effective_message)
     await balas(update, "🗒 CATATAN", "Catatan telah berhasil dihapus." if ada else "Catatan yang Anda cari tidak ditemukan.")

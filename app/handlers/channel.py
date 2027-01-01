@@ -11,7 +11,7 @@ from telegram.error import TelegramError
 
 from app.config import OWNERS, ROOT, log
 from app.handlers.hapus import MAKS_ANGKA, MAKS_RENTANG, hapus_banyak
-from app.utils import balas, bantuan, esc, isi_perintah, kartu, owner
+from app.utils import balas, bantuan, esc, isi_perintah, kartu, owner, tandai_gagal
 
 BERKAS = ROOT / "channel.json"
 BATAS_KONFIRMASI = 60
@@ -57,6 +57,7 @@ def pribadi(f):
 async def _channel_aktif(update):
     cid = aktif(update.effective_user.id)
     if not cid:
+        tandai_gagal(update.effective_message)
         await balas(update, "ℹ️ CHANNEL BELUM DIPILIH",
                     "Daftarkan dengan <code>/tambahchannel @namachannel</code>, "
                     "atau pilih melalui <code>/channel</code>.")
@@ -89,12 +90,15 @@ async def tambahchannel(update, ctx):
     kunci = ctx.args[0]
     chat = await ctx.bot.get_chat(int(kunci) if kunci.lstrip("-").isdigit() else kunci)
     if chat.type != "channel":
+        tandai_gagal(update.effective_message)
         return await balas(update, "ℹ️ INFORMASI", "Alamat tersebut bukan channel.")
     saya = await ctx.bot.get_chat_member(chat.id, ctx.bot.id)
     if saya.status != "administrator":
+        tandai_gagal(update.effective_message)
         return await balas(update, "❌ IZIN BELUM LENGKAP", "Bot belum menjadi admin channel tersebut.")
     anda = await ctx.bot.get_chat_member(chat.id, update.effective_user.id)
     if anda.status not in ("administrator", "creator"):
+        tandai_gagal(update.effective_message)
         return await balas(update, "⛔ DITOLAK", "Anda bukan admin channel tersebut.")
     daftarkan(chat, update.effective_user.id)
     await balas(update, "✅ CHANNEL TERDAFTAR", f"Channel aktif: <b>{esc(chat.title)}</b>")

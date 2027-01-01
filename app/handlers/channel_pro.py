@@ -9,12 +9,12 @@ from telegram.error import BadRequest, TelegramError
 
 from app.config import TZ, log
 from app.handlers.channel import _channel_aktif, data, judul, pribadi, simpan_data
-from app.utils import balas, bantuan, esc, isi_perintah, kartu, nama, zona
+from app.utils import balas, bantuan, esc, isi_perintah, kartu, nama, tandai_gagal, zona
 
 MAKS_ANTRIAN = 50
 BATAS_TELAT = 3600  # detik; jadwal yang terlewat lebih lama tidak dikirim
 RE_TOMBOL = re.compile(r"^\s*tombol\s*:\s*(.{1,60}?)\s+-\s+(https?://\S+)\s*$", re.I | re.M)
-RE_WAKTU = re.compile(r"\s*(?:(\d{1,2})/(\d{1,2})\s+)?(\d{1,2}):(\d{2})(?:\s+|$)")
+RE_WAKTU = re.compile(r"\s*(?:(\d{1,2})/(\d{1,2})\s+)?(\d{1,2})[:.](\d{2})(?:\s+|$)")
 BERKETERANGAN = ("photo", "video", "document", "audio", "animation", "voice")
 
 data.setdefault("tanda", {})    # id channel -> tanda tangan
@@ -95,6 +95,7 @@ async def jadwalpost(update, ctx):
     if not cid:
         return
     if len(data["antrian"]) >= MAKS_ANTRIAN:
+        tandai_gagal(msg)
         return await balas(update, "ℹ️ ANTRIAN PENUH", f"Maksimal {MAKS_ANTRIAN} posting terjadwal.")
     nomor = max((a["no"] for a in data["antrian"]), default=0) + 1
     data["antrian"].append({"no": nomor, "cid": cid, "uid": update.effective_user.id,
@@ -129,6 +130,8 @@ async def batalpost(update, ctx):
     ada = len(sisa) < len(data["antrian"])
     data["antrian"] = sisa
     simpan_data()
+    if not ada:
+        tandai_gagal(update.effective_message)
     await balas(update, "🗓 ANTRIAN POSTING",
                 f"Jadwal nomor {nomor} dibatalkan." if ada else "Nomor jadwal tidak ditemukan.")
 
@@ -169,6 +172,7 @@ async def editpost(update, ctx):
     privat, publik, nomor = cocok.groups()
     if (privat and str(cid) != f"-100{privat}") or (
             publik and ((await ctx.bot.get_chat(cid)).username or "").lower() != publik.lower()):
+        tandai_gagal(update.effective_message)
         return await balas(update, "ℹ️ INFORMASI", "Tautan tersebut bukan dari channel aktif.")
     teks, tombol = susun(cid, esc(bagian[1]))
     try:

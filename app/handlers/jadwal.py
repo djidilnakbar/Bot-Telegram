@@ -7,7 +7,7 @@ from telegram.error import BadRequest, TelegramError
 
 from app.config import OWNERS, TZ, log
 from app.database import data, grup, save
-from app.utils import zona, bantuan, balas, esc, kartu, owner
+from app.utils import zona, bantuan, balas, esc, kartu, owner, tandai_gagal
 
 # izin anggota saat grup dibuka, bila belum ada izin asli yang tersimpan
 IZIN_BUKA = {k: True for k in (
@@ -89,7 +89,7 @@ async def jadwal(update, ctx):
         return await balas(update, "⏰ JADWAL DINONAKTIFKAN", "Pembukaan dan penutupan grup secara otomatis telah dihentikan.")
     try:
         # terima "07:00 - 23:00", "07:00-23:00", atau "07:00 23:00"
-        cocok = re.fullmatch(r"(\d{1,2}:\d{2})(?:\s*[-–—]\s*|\s+)(\d{1,2}:\d{2})", " ".join(ctx.args))
+        cocok = re.fullmatch(r"(\d{1,2}:\d{2})(?:\s*[-–—]\s*|\s+)(\d{1,2}:\d{2})", " ".join(ctx.args).replace(".", ":"))
         if not cocok:
             raise ValueError
         a, b = [datetime.strptime(x, "%H:%M").strftime("%H:%M") for x in cocok.groups()]
@@ -99,6 +99,7 @@ async def jadwal(update, ctx):
         return await bantuan(update, "jadwal")
     saya = await update.effective_chat.get_member(ctx.bot.id)
     if not getattr(saya, "can_restrict_members", False):
+        tandai_gagal(update.effective_message)
         return await balas(update, "❌ IZIN BELUM LENGKAP",
                            "Mohon jadikan bot sebagai admin dengan izin <b>Blokir/Batasi pengguna</b>, lalu ulangi perintah.")
     g["jadwal"], g["jadwal_state"] = [a, b], None

@@ -9,7 +9,7 @@ from app import riwayat
 from app.config import OWNERS, log
 from app.handlers.moderasi import hapus_pesan
 from app.handlers.pengguna import cari_target
-from app.utils import bantuan, esc, kartu, owner
+from app.utils import bantuan, esc, kartu, owner, tandai_gagal
 
 MAKS_ANGKA = 1000      # batas /hapus <jumlah>
 MAKS_RENTANG = 20000   # batas pesan sekali pembersihan
@@ -107,7 +107,7 @@ async def hapus(update, ctx):
     if not r and not 1 <= jumlah <= MAKS_ANGKA:
         return await bantuan(update, "hapus")
     if not await _boleh_hapus(ctx, chat_id, riwayat.topik(msg)):
-        return
+        return tandai_gagal(msg)
 
     if r:  # satu pesan (beserta seluruh isi albumnya), tanpa laporan
         ids = [r.message_id]
@@ -161,12 +161,13 @@ async def hapususer(update, ctx):
     else:
         uid, user, _, pesan_gagal = await cari_target(update, ctx)
         if pesan_gagal:
+            tandai_gagal(update.effective_message)
             return await lapor(ctx, msg.chat_id, riwayat.topik(msg), "ℹ️ INFORMASI", pesan_gagal)
         if not uid:
             return await bantuan(update, "hapususer")
         label = esc(user.full_name) if user else f"<code>{uid}</code>"
     if not await _boleh_hapus(ctx, msg.chat_id, riwayat.topik(msg)):
-        return
+        return tandai_gagal(msg)
     ids = [i for i, v in riwayat.daftar(msg.chat_id).items() if v[0] == uid and i != msg.message_id]
     if r and not _terlalu_lama(r) and (r.sender_chat or r.from_user).id == uid:
         ids.append(r.message_id)

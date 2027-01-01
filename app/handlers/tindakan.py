@@ -7,7 +7,7 @@ from app.config import OWNERS
 from app.database import grup, save
 from app.handlers.moderasi import bisukan
 from app.handlers.pengguna import cari_target
-from app.utils import bantuan, balas, daftar_admin, nama, owner
+from app.utils import bantuan, balas, daftar_admin, nama, owner, tandai_gagal
 
 HASIL = {
     "ban": ("⛔ ANGGOTA DIBLOKIR", "Anggota telah dikeluarkan secara permanen dari grup."),
@@ -25,11 +25,13 @@ async def tindak(update, ctx):
     cmd = msg.text.split()[0][1:].split("@")[0].lower()
     uid, user, args, gagal = await cari_target(update, ctx)
     if gagal:
+        tandai_gagal(update.effective_message)
         return await balas(update, "ℹ️ INFORMASI", gagal)
     if not uid:
         return await bantuan(update, cmd)
     label = nama(user) if user else f"<code>{uid}</code>"
     if cmd in ("ban", "kick", "mute") and (uid in OWNERS or uid in await daftar_admin(chat)):
+        tandai_gagal(update.effective_message)
         return await balas(update, "⛔ TINDAKAN DITOLAK", "Pemilik dan admin grup tidak dapat dikenai tindakan.")
 
     info = ""

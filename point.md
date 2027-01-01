@@ -228,3 +228,25 @@
 - Syarat: bot admin channel dan channel terdaftar (/tambahchannel). Nama pelanggan baru terlihat publik di channel.
 - /hapuspost bisa ikut menghitung pesan sapaan sebagai posting terakhir.
 - Status: diuji dengan simulasi, belum diuji di channel asli.
+
+## Poin 34: Balas langsung isi tanpa perintah (1 Januari 2027)
+
+- Permintaan: cukup balas pesan bot lalu ketik isinya, tanpa /jadwalpost; hanya balasan atas pesan itu yang diproses; sangat profesional.
+- Format salah: bot menampilkan "Format belum sesuai" dan bertanya ulang, tanpa menyuruh mengetik perintah. Berlaku untuk semua menu isian.
+- Pertanyaan tidak hangus bila gagal, tersimpan di isian.json (tetap berlaku setelah restart), dan hanya bisa dipakai sekali setelah berhasil.
+- Jam boleh ditulis 20:00 atau 20.00. Petunjuk "Jadwalkan" diperjelas, kolom ketik diberi contoh.
+- Pertanyaan yang dikirim sebelum pembaruan tidak berlaku; tekan tombolnya lagi.
+- Diubah: menu.py, utils.py, channel.py, channel_pro.py, .gitignore.
+- Status: diuji dengan simulasi (library Telegram tiruan), belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 35: Semua fitur "balas pesan ini" (1 Januari 2027)
+
+- Permintaan: semua fitur yang meminta balasan harus berfungsi, sangat profesional; kode lain tidak diganti/dihapus.
+- 26 isian diuji lewat alur balasan (simulasi).
+- Fitur khusus grup atau khusus chat pribadi kini diberi tahu lewat popup sebelum bot bertanya.
+- Bila belum berhasil (username tak dikenal, izin kurang, nomor tidak ada, dll.), bot bertanya ulang.
+- Jadwal grup menerima 07.00 - 23.00 maupun 07:00 - 23:00.
+- /pin dan /purge tidak diubah: tetap membalas pesan tujuan.
+- Status: belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

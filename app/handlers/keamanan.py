@@ -2,7 +2,7 @@
 from telegram.error import TelegramError
 
 from app.database import grup, save
-from app.utils import zona, bantuan, balas, esc, owner
+from app.utils import zona, bantuan, balas, esc, owner, tandai_gagal
 
 NAMA = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
         "antispam": "Anti Spam", "sambut": "Sambutan Anggota Baru"}
@@ -66,6 +66,7 @@ async def tambahkata(update, ctx):
 async def hapuskata(update, ctx):
     g, k = grup(update.effective_chat.id), " ".join(ctx.args).lower()
     if k not in g["kata"]:
+        tandai_gagal(update.effective_message)
         return await balas(update, "ℹ️ INFORMASI", "Kata tersebut tidak terdapat dalam daftar.")
     g["kata"].remove(k)
     save()
