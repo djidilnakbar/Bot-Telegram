@@ -264,3 +264,57 @@
 - Pertanyaan lama di grup tidak diproses lagi. Chat pribadi tetap seperti semula.
 - Tombol langsung (status, buka/tutup, saklar) dan perintah ketik tidak berubah.
 - Status: diuji dengan simulasi, belum diuji di Telegram asli.
+
+## Poin 38: Pesan dobel saat tombol ditekan sekali (1 Januari 2027)
+
+- Permintaan: semua menu/tombol tidak boleh dobel, sangat profesional.
+- Dugaan penyebab: ketukan kedua terproses sebelum tombol berubah, atau bot berjalan di dua sesi (belum dipastikan).
+- Semua tombol dan perintah ketik yang sama diabaikan bila diulang dalam 2 detik.
+- Saklar (Anti Tautan/Promosi/Spam, Sambutan) di grup: hanya popup dan warna tombol berubah, tanpa pesan baru.
+- Bot menolak berjalan dua kali di perangkat yang sama.
+- File baru: app/antiganda.py. Diubah: main.py, utils.py, menu.py, .gitignore.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 39: Nama tombol menu terpotong (1 Januari 2027)
+
+- Permintaan: nama tombol tidak boleh terpotong, sangat profesional.
+- Nama pendek tetap dua kolom; nama lebih dari 13 huruf kini satu baris penuh (berlaku di semua kategori).
+- Nama dan fungsi tombol tidak diubah; hanya susunannya. Diubah: app/handlers/menu.py.
+- Status: belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 40: Semua nama kategori tidak boleh tertutup (1 Januari 2027)
+
+- Permintaan: semua nama kategori/tombol terbaca penuh, sangat profesional.
+- Menu utama dan semua halaman kategori kini satu tombol per baris (menggantikan susunan Poin 39).
+- Pengecualian: pasangan saklar 🟢/🔴 di chat pribadi tetap berdampingan (nama pendek).
+- Diubah: app/handlers/menu.py. Status: belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 41: Kendali grup dari chat pribadi (1 Januari 2027)
+
+- Permintaan: grup bisa dikelola dari chat pribadi seperti channel, sangat profesional.
+- Baru: /grup atau tombol "Pilih Grup"; perintah grup di chat pribadi berlaku untuk grup bertanda centang.
+- /pin, /purge, /hapussemua tetap dijalankan di grup.
+- /hapus <jumlah> dan /hapususer mengirim tanda sementara di grup, dan laporannya muncul sebentar di grup.
+- Catatan (/simpan dll.) di chat pribadi kini mengikuti grup aktif.
+- File baru: app/jarak.py, app/handlers/grup.py. Diubah: utils.py, menu.py, catatan.py, pengguna.py, main.py, .gitignore.
+- Status: diuji simulasi sebagian, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 42: Anti culik member dan anti promosi diperkuat (1 Januari 2027)
+
+- Permintaan: member tidak bisa diculik, anti promosi diperkuat, sangat profesional.
+- Baru: Anti Culik (/anticulik on|off, bawaan aktif): hapus notifikasi masuk/keluar, blokir bot yang dimasukkan anggota biasa, username tidak dipajang di sambutan.
+- Anti promosi: kenali ajakan (cek bio, minat dm, open order, join grup), huruf mirip, dan huruf diulang.
+- Batas: bot tidak bisa mencegah culik sepenuhnya. "Sembunyikan Anggota" Telegram baru tersedia untuk grup 100+ anggota.
+- File baru: app/handlers/anticulik.py. Status: diuji simulasi sebagian, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 43: Anti promosi tersamar (1 Januari 2027)
+
+- Permintaan: anti promosi diperketat sekali, karena promosi biasanya disamarkan.
+- Dikenali: huruf hias/emoji/mirip, angka pengganti huruf, kata dipecah simbol atau spasi, link "titik com", nomor ditulis dengan kata atau dipisah, akhiran an/nya/in, dan nama akun berisi link/ajakan.
+- Batas: tidak bisa 100%. Tulisan di dalam gambar/video/suara dan istilah baru tidak terbaca; tambahkan istilah lewat /tambahkata.
+- File baru: app/samaran.py. Diubah: moderasi.py. Status: diuji dengan contoh, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

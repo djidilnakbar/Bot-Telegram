@@ -5,6 +5,10 @@ from telegram.ext import (Application, CallbackQueryHandler, ChatMemberHandler,
                           CommandHandler, Defaults, MessageHandler, filters)
 
 from app import riwayat
+from app.antiganda import kunci_tunggal, sekali
+from app.handlers.anticulik import anticulik
+from app.handlers.grup import pilih_grup
+from app.jarak import klik_grup
 from app.config import TOKEN, log
 from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
                                 rekam_pesan, simpan_riwayat)
@@ -32,10 +36,11 @@ async def tutup(app):
 
 
 def main():
+    kunci = kunci_tunggal(TOKEN)  # noqa: F841 (ditahan selama bot hidup)
     app = Application.builder().token(TOKEN).defaults(Defaults(parse_mode=ParseMode.HTML)) \
         .post_shutdown(tutup).build()
     perintah = {
-        ("start", "menu"): menu, ("antilink", "antipromo", "antispam", "sambut"): saklar,
+        ("start", "menu"): menu, "grup": pilih_grup, ("antilink", "antipromo", "antispam", "sambut", "anticulik"): saklar,
         "status": status, "tambahkata": tambahkata, "hapuskata": hapuskata,
         "daftarkata": daftarkata, ("buka", "tutup"): buka_tutup, "jadwal": jadwal,
         "pengumuman": pengumuman, ("pin", "unpin", "unpinall"): sematkan,
@@ -56,12 +61,13 @@ def main():
     baru = filters.UpdateType.MESSAGE
     for cmd, fungsi in perintah.items():
         app.add_handler(CommandHandler(cmd, fungsi, filters=baru))
-    app.add_handler(CallbackQueryHandler(klik_menu, pattern=r"^m:"))
-    app.add_handler(CallbackQueryHandler(klik_perintah, pattern=r"^x:"))
+    app.add_handler(CallbackQueryHandler(sekali(klik_menu), pattern=r"^m:"))
+    app.add_handler(CallbackQueryHandler(sekali(klik_perintah), pattern=r"^x:"))
     app.add_handler(MessageHandler(filters.REPLY & ~filters.COMMAND & baru, terima_isian), group=2)
-    app.add_handler(CallbackQueryHandler(klik_hapus, pattern=r"^h:"))
-    app.add_handler(CallbackQueryHandler(klik_buka, pattern=r"^j:buka$"))
-    app.add_handler(CallbackQueryHandler(klik_channel, pattern=r"^c:"))
+    app.add_handler(CallbackQueryHandler(sekali(klik_hapus), pattern=r"^h:"))
+    app.add_handler(CallbackQueryHandler(sekali(klik_buka), pattern=r"^j:buka$"))
+    app.add_handler(CallbackQueryHandler(sekali(klik_channel), pattern=r"^c:"))
+    app.add_handler(CallbackQueryHandler(sekali(klik_grup), pattern=r"^g:"))
     app.add_handler(ChatMemberHandler(status_bot, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(ChatMemberHandler(sambut, ChatMemberHandler.CHAT_MEMBER))
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, pm_hitung))
@@ -72,6 +78,8 @@ def main():
     app.add_handler(ChatMemberHandler(rekam, ChatMemberHandler.CHAT_MEMBER), group=-1)
     # grup -2: catat ID setiap pesan grup untuk fitur hapus
     app.add_handler(MessageHandler(filters.ChatType.GROUPS & baru, rekam_pesan), group=-2)
+    app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS
+                                   | filters.StatusUpdate.LEFT_CHAT_MEMBER, anticulik), group=3)
     app.add_error_handler(error)
     app.job_queue.run_repeating(simpan_riwayat, interval=30, first=30)
     app.job_queue.run_repeating(cek_jadwal, interval=20, first=5,

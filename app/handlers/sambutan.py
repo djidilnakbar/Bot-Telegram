@@ -15,7 +15,7 @@ BULAN = ("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
 def teks_sambutan(user, judul_grup, g, jumlah=None):
     now = datetime.now(TZ)
     info = [f"👤 Nama: {nama(user)}"]
-    if user.username:
+    if user.username and not g.get("anticulik"):  # username tidak dipajang agar tidak dipanen
         info.append(f"🔖 Username: @{esc(user.username)}")
     info.append(f"📅 Bergabung: {now.day} {BULAN[now.month - 1]} {now.year}, {now:%H:%M} {zona()}")
     if jumlah:

@@ -12,6 +12,7 @@ from app import riwayat
 from app.config import (DUP_MAX, DUP_SEC, FLOOD_MAX, FLOOD_MUTE_MIN, FLOOD_SEC, MAX_WARN,
                         OWNERS, TZ, WARN_MUTE_MIN, JEDA_HAPUS, log)
 from app.database import grup, save
+from app.samaran import cari_kata, link_samar, nomor_samar, varian
 from app.handlers.kalkulator import jawab_hitung
 from app.utils import esc, kartu, daftar_admin, nama
 
@@ -20,12 +21,20 @@ RE_LINK = re.compile(
     r"(https?://|www\.|tg://|\bt\s*\.\s*me\b|\btelegram\s*\.\s*(me|dog)\b|\bwa\s*\.\s*me\b|"
     r"\b[a-z0-9-]{2,}(\.|\s*[\[\(]\s*(dot|\.)\s*[\]\)]\s*)"
     r"(com|net|org|id|io|me|xyz|co|info|biz|link|site|online|shop|store|top|vip|club|app|ly|gg)\b)")
+# huruf Kiril/Yunani yang mirip Latin, sering dipakai untuk mengelabui filter
+MIRIP = str.maketrans("аеорсухіјѕԁοαερ", "aeopcyxijsdoaep")
+RE_AJAKAN = re.compile(
+    r"\b(?:cek|lihat|liat|klik)\s+(?:di\s+)?(?:bio|profile?)\b"
+    r"|\b(?:minat|berminat|order|info\s+lebih(?:\s+lanjut)?)\b.{0,25}\b(?:pm|dm|japri|inbox)\b"
+    r"|\bopen\s*(?:bo|order|jasa|reseller|member|po)\b"
+    r"|\b(?:join|gabung|masuk)\s+(?:ke\s+)?(?:grup|group|gc|gb|channel|ch)\b")
 RE_NOMOR = re.compile(r"(\+62|\b62|\b08)[\s.-]?\d(?:[\s.-]?\d){7,11}\b")
 
 
 def bersihkan(teks):
     t = unicodedata.normalize("NFKC", teks).lower()
-    t = "".join(c for c in t if unicodedata.category(c) != "Cf")  # karakter tak terlihat
+    t = "".join(c for c in t if unicodedata.category(c) not in ("Cf", "Mn"))  # karakter tak terlihat
+    t = t.translate(MIRIP)
     # gabungkan huruf yang dipisah: "p r o m o" -> "promo"
     return re.sub(r"\b(?:\w[\s._*-]){2,}\w\b", lambda m: re.sub(r"[\s._*-]", "", m[0]), t)
 
@@ -33,7 +42,8 @@ def bersihkan(teks):
 def pelanggaran(msg, g):
     teks = bersihkan(msg.text or msg.caption or "")
     tipe = {e.type for e in (*msg.entities, *msg.caption_entities)}
-    if g["antilink"] and (tipe & {"url", "text_link"} or RE_LINK.search(teks)):
+    if g["antilink"] and (tipe & {"url", "text_link"} or RE_LINK.search(teks)
+                          or link_samar(msg.text or msg.caption or "")):
         return "Pengiriman tautan"
     if not g["antipromo"]:
         return None
@@ -45,12 +55,18 @@ def pelanggaran(msg, g):
         return "Pembagian kontak atau story"
     if "mention" in tipe:
         return "Penyebutan username"
-    if RE_NOMOR.search(teks):
+    asli = msg.text or msg.caption or ""
+    if RE_NOMOR.search(teks) or nomor_samar(asli):
         return "Pembagian nomor telepon"
-    for varian in (teks, teks.translate(LEET)):
-        for k in g["kata"]:
-            if re.search(rf"(?<!\w){re.escape(k)}(?!\w)", varian):
-                return "Penggunaan kata promosi"
+    if any(RE_AJAKAN.search(v) for v in varian(asli)):
+        return "Ajakan promosi"
+    if cari_kata(asli, g["kata"]):
+        return "Penggunaan kata promosi"
+    pengirim = getattr(msg, "from_user", None)
+    if pengirim and not getattr(msg, "sender_chat", None):  # promosi dititipkan di nama akun
+        nama_akun = bersihkan(pengirim.full_name)
+        if RE_LINK.search(nama_akun) or RE_AJAKAN.search(nama_akun) or link_samar(nama_akun):
+            return "Nama akun berisi promosi"
     return None
 
 

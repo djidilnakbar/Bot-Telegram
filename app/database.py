@@ -13,8 +13,10 @@ def save():
 
 
 def grup(chat_id):
-    return data.setdefault(str(chat_id), {
+    g = data.setdefault(str(chat_id), {
         "antilink": True, "antipromo": True, "antispam": True, "sambut": True,
         "kata": list(KATA_PROMO), "warn": {}, "catatan": {},
         "jadwal": None, "jadwal_state": None, "izin": None,
     })
+    g.setdefault("anticulik", True)  # grup lama ikut terlindungi
+    return g

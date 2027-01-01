@@ -7,6 +7,8 @@ from telegram import Update
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes
 
+from app import jarak
+from app.antiganda import baru_saja, catat
 from app.config import OWNERS, TZ, log
 from app.panduan import PANDUAN
 
@@ -50,7 +52,7 @@ def isi_perintah(msg):
     return bagian[1] if len(bagian) > 1 else ""
 
 
-def owner(func=None, *, hanya_grup=False):
+def owner(func=None, *, hanya_grup=False, ikut_grup=False):
     def bungkus(f):
         async def jalan(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             user, chat = update.effective_user, update.effective_chat
@@ -61,10 +63,28 @@ def owner(func=None, *, hanya_grup=False):
                                    "Matikan <b>Tetap Anonim</b> pada hak admin Anda, lalu ulangi perintah.")
             if not user or user.id not in OWNERS:
                 return
-            if hanya_grup and chat.type == "private":
-                return await balas(update, "ℹ️ INFORMASI", "Perintah ini hanya dapat digunakan di dalam grup.")
+            # perintah ketik yang sama persis dan beruntun hanya dijalankan sekali
+            kunci = None
+            if not hasattr(msg, "dari_isian"):  # bukan dari tombol atau isian
+                balasan = msg.reply_to_message
+                kunci = ("perintah", user.id, chat.id, msg.text,
+                         balasan.message_id if balasan else None)
+                if baru_saja(kunci):
+                    return
+            tujuan = update
             try:
-                await f(update, ctx)
+                if (hanya_grup or ikut_grup) and chat.type == "private":
+                    cmd = msg.text.split()[0][1:].split("@")[0].lower()
+                    cid = jarak.aktif(user.id)
+                    if hanya_grup and cmd in jarak.HANYA_DI_GRUP:
+                        return await balas(update, "ℹ️ INFORMASI", "Perintah ini dijalankan langsung di dalam grup.")
+                    if hanya_grup and not cid:
+                        return await balas(update, "ℹ️ GRUP BELUM DIPILIH", "Kirim /grup lalu pilih grupnya.")
+                    if cid:
+                        tujuan = await jarak.alihkan(update, ctx, cmd, cid)
+                await f(tujuan, ctx)
+                if tujuan is not update and cmd in ("hapus", "hapususer", "buka", "tutup", "pengumuman"):
+                    await balas(update, "📨 DITERUSKAN KE GRUP", f"<b>{esc(tujuan.effective_chat.title)}</b>")
             except TelegramError as e:
                 tandai_gagal(msg)
                 await balas(update, "❌ GAGAL", esc(e.message),
@@ -73,6 +93,9 @@ def owner(func=None, *, hanya_grup=False):
                 log.error("Perintah gagal", exc_info=e)
                 tandai_gagal(msg)
                 await balas(update, "❌ GAGAL", esc(f"{type(e).__name__}: {e}"))
+            finally:
+                if kunci:
+                    catat(kunci)
         return jalan
     return bungkus(func) if func else bungkus
 

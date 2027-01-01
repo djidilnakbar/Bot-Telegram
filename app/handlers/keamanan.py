@@ -5,7 +5,7 @@ from app.database import grup, save
 from app.utils import zona, bantuan, balas, esc, owner, tandai_gagal
 
 NAMA = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
-        "antispam": "Anti Spam", "sambut": "Sambutan Anggota Baru"}
+        "antispam": "Anti Spam", "sambut": "Sambutan Anggota Baru", "anticulik": "Anti Culik"}
 
 
 @owner(hanya_grup=True)
@@ -45,7 +45,7 @@ async def status(update, ctx):
         f"{'🔓' if terbuka else '🔒'} Kondisi: <b>{'Terbuka' if terbuka else 'Tertutup'}</b>",
         "<b>🛡 PERLINDUNGAN</b>\n<blockquote>"
         f"{titik(g['antilink'])} Anti Tautan\n{titik(g['antipromo'])} Anti Promosi\n"
-        f"{titik(g['antispam'])} Anti Spam</blockquote>\n"
+        f"{titik(g['antispam'])} Anti Spam\n{titik(g['anticulik'])} Anti Culik</blockquote>\n"
         "<b>⚙️ LAYANAN</b>\n<blockquote>"
         f"{titik(g['sambut'])} Sambutan Anggota\n{jadwal}</blockquote>",
         "<i>🟢 Aktif   🔴 Nonaktif</i>")

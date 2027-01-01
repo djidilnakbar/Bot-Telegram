@@ -17,7 +17,7 @@ def urai(update):
     return " ".join(judul.split()).lower(), isi.strip() or dari_balasan or ""
 
 
-@owner
+@owner(ikut_grup=True)
 async def simpan(update, ctx):
     judul, isi = urai(update)
     if not judul or not isi:
@@ -30,7 +30,7 @@ async def simpan(update, ctx):
     await balas(update, "✅ CATATAN DISIMPAN", f"📌 <b>{esc(judul.upper())}</b>", esc(isi))
 
 
-@owner
+@owner(ikut_grup=True)
 async def catatan(update, ctx):
     semua = grup(update.effective_chat.id)["catatan"]
     if not semua:
@@ -45,7 +45,7 @@ async def catatan(update, ctx):
     await balas(update, "🗒 DAFTAR CATATAN", *halaman)
 
 
-@owner
+@owner(ikut_grup=True)
 async def lihat(update, ctx):
     k = " ".join(ctx.args).lower()  # judul boleh lebih dari satu kata
     isi = grup(update.effective_chat.id)["catatan"].get(k)
@@ -54,7 +54,7 @@ async def lihat(update, ctx):
     await balas(update, f"🗒 {esc(k.upper())}", esc(isi) if isi else "Catatan yang Anda cari tidak ditemukan.")
 
 
-@owner
+@owner(ikut_grup=True)
 async def hapuscatatan(update, ctx):
     ada = grup(update.effective_chat.id)["catatan"].pop(" ".join(ctx.args).lower(), None)
     save()

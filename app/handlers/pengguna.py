@@ -5,6 +5,7 @@ username setiap member yang pernah terlihat di grup.
 """
 from telegram.error import TelegramError
 
+from app import jarak
 from app.database import grup, save
 
 
@@ -28,6 +29,7 @@ async def rekam(update, ctx):
             return
         return catat(cm.chat.id, cm.new_chat_member.user)
     msg = update.effective_message
+    jarak.daftarkan(msg.chat)
     r = msg.reply_to_message
     for user in (msg.from_user, r and r.from_user, *(msg.new_chat_members or ())):
         catat(msg.chat_id, user)

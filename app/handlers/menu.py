@@ -5,8 +5,9 @@ from types import SimpleNamespace
 from telegram import ForceReply, InlineKeyboardButton as Btn, InlineKeyboardMarkup
 from telegram.error import TelegramError
 
+from app import jarak
 from app.config import OWNERS, ROOT
-from app.database import grup
+from app.database import grup, save
 from app.panduan import KATEGORI, PANDUAN
 from app.utils import blok, esc, kartu, nama, owner
 
@@ -24,7 +25,7 @@ LANGSUNG = {
     "antrian": "🗓 Antrian", "infochannel": "📈 Info Channel",
 }
 SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
-          "antispam": "Anti Spam", "sambut": "Sambutan"}
+          "antispam": "Anti Spam", "sambut": "Sambutan", "anticulik": "Anti Culik"}
 # tombol yang meminta isian: (label, petunjuk)
 ISIAN = {
     "tambahkata": ("➕ Tambah Kata", "Kata yang akan dilarang."),
@@ -95,9 +96,13 @@ async def tanyakan(chat, user, cmd, topik, sesi=None, ulang=None):
     simpan_isian()
 
 UTAMA = InlineKeyboardMarkup([
-    [Btn("🛡 Keamanan", callback_data="m:aman"), Btn("⏰ Grup", callback_data="m:grup")],
-    [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
-    [Btn("🗑 Hapus Pesan", callback_data="m:bersih"), Btn("📢 Channel", callback_data="m:channel")],
+    [Btn("👥 Pilih Grup", callback_data="x:grup")],
+    [Btn("🛡 Keamanan", callback_data="m:aman")],
+    [Btn("⏰ Grup", callback_data="m:grup")],
+    [Btn("🔨 Moderasi", callback_data="m:mod")],
+    [Btn("🧰 Alat", callback_data="m:alat")],
+    [Btn("🗑 Hapus Pesan", callback_data="m:bersih")],
+    [Btn("📢 Channel", callback_data="m:channel")],
     [Btn("📋 Semua Menu", callback_data="m:semua")],
 ])
 
@@ -122,7 +127,7 @@ def tombol(kunci, chat):
         satu.append(Btn(label, callback_data=f"x:{cmd}"))
         if cmd == "jadwal":
             satu.append(Btn("🚫 Matikan Jadwal", callback_data="x:jadwal:off"))
-    baris += [satu[i:i + 2] for i in range(0, len(satu), 2)]
+    baris += [[t] for t in satu]  # satu tombol per baris agar nama tidak terpotong
     baris.append([Btn("⬅️ Beranda", callback_data="m:beranda")])
     return InlineKeyboardMarkup(baris)
 
@@ -193,13 +198,20 @@ async def klik_perintah(update, ctx):
     if not getattr(q.message, "date", None) or not q.message.date.timestamp():
         return await q.answer("Menu sudah kedaluwarsa. Silakan kirim /menu.", show_alert=True)
     if cmd in ISIAN and not arg:  # cek tempatnya sebelum bertanya, agar isian tidak sia-sia
-        if cmd in KHUSUS_GRUP and chat.type == "private":
-            return await q.answer("Fitur ini dijalankan di dalam grup. Kirim /menu di grup Anda.", show_alert=True)
+        if cmd in KHUSUS_GRUP and chat.type == "private" and not jarak.aktif(user.id):
+            return await q.answer("Pilih grup dulu lewat tombol Pilih Grup atau /grup.", show_alert=True)
         if cmd in KHUSUS_PRIBADI and chat.type != "private":
             return await q.answer("Fitur ini dijalankan lewat chat pribadi dengan bot.", show_alert=True)
     if cmd in ISIAN and not arg and chat.type != "private":
         # popup hanya terlihat oleh penekan tombol, sehingga grup tidak penuh pesan
         return await q.answer(f"{ISIAN[cmd][0]}\n\nKetik perintah:\n{PANDUAN[cmd][1][0]}"[:200], show_alert=True)
+    if cmd in SAKLAR and chat.type != "private" and arg in (["on"], ["off"]):
+        # cukup popup dan warna tombol berubah; tidak ada pesan baru di grup
+        grup(chat.id)[cmd] = arg == ["on"]
+        save()
+        await q.answer(f"{'🟢' if arg == ['on'] else '🔴'} {SAKLAR[cmd]} "
+                       f"{'diaktifkan' if arg == ['on'] else 'dinonaktifkan'}")
+        return await _tampilkan(q, "grup" if cmd == "sambut" else "aman", chat)
     await q.answer()
     if cmd in ISIAN and not arg:
         topik = q.message.message_thread_id if q.message.is_topic_message else None
