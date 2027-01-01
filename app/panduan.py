@@ -27,7 +27,7 @@ PANDUAN = {
     "hapus": ("Hapus pesan yang dibalas, atau sejumlah pesan terakhir.", ["/hapus  (balas pesan)", "/hapus 20"]),
     "purge": ("Balas pesan: hapus dari pesan itu sampai yang terbaru.", ["/purge  (balas pesan)"]),
     "hapususer": ("Hapus pesan satu anggota (48 jam terakhir).", ["/hapususer  (balas pesan)", "/hapususer @username", "/hapususer 123456789"]),
-    "hapussemua": ("Hapus semua pesan 48 jam terakhir, dengan konfirmasi.", ["/hapussemua"]),
+    "hapussemua": ("Hapus semua pesan grup, dengan konfirmasi.", ["/hapussemua"]),
     "ban": ("Keluarkan dan blokir.", ["/ban @username", "/ban 123456789", "/ban  (balas pesan)"]),
     "unban": ("Buka blokir.", ["/unban @username", "/unban 123456789", "/unban  (balas pesan)"]),
     "kick": ("Keluarkan, boleh bergabung lagi.", ["/kick @username", "/kick 123456789", "/kick  (balas pesan)"]),

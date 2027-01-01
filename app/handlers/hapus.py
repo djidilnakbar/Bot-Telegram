@@ -13,7 +13,7 @@ from app.utils import bantuan, esc, kartu, owner
 
 MAKS_ANGKA = 1000      # batas /hapus <jumlah>
 MAKS_RENTANG = 20000   # batas pesan sekali pembersihan
-MUNDUR_MIN = 1000      # jangkauan minimal /hapussemua bila catatan masih sedikit
+MAKS_GAGAL = 5         # berhenti setelah sekian kelompok berturut-turut ditolak Telegram
 JEDA_LAPORAN = 5       # detik sebelum laporan dihapus
 BATAS_KONFIRMASI = 60  # detik
 
@@ -51,13 +51,14 @@ async def hapus_banyak(bot, chat_id, ids):
     """Hapus dari yang terbaru. Kembalikan (jumlah tercatat terhapus, jumlah gagal)."""
     ids = sorted(set(ids), reverse=True)[:MAKS_RENTANG]
     tercatat = set(riwayat.daftar(chat_id))
-    terhapus, gagal = 0, 0
+    terhapus, gagal, beruntun = 0, 0, 0
     for n in range(0, len(ids), 100):
         berhasil, tidak = await _hapus(bot, chat_id, ids[n:n + 100])
         riwayat.buang(chat_id, berhasil)
         terhapus += len(tercatat.intersection(berhasil))
         gagal += len(tidak)
-        if not berhasil:  # seluruh kelompok sudah terlalu lama; yang lebih lama pasti juga
+        beruntun = 0 if berhasil else beruntun + 1
+        if beruntun >= MAKS_GAGAL:  # pesan yang lebih lama juga pasti ditolak
             gagal += len(ids[n + 100:])
             break
     return terhapus, gagal
@@ -183,7 +184,7 @@ async def hapussemua(update, ctx):
     tanya = await ctx.bot.send_message(
         msg.chat_id, message_thread_id=riwayat.topik(msg), reply_markup=tombol,
         text=kartu("⚠️ KONFIRMASI HAPUS SEMUA",
-                   "Seluruh pesan 48 jam terakhir di grup ini akan dihapus, di semua topik.",
+                   "Seluruh pesan di grup ini akan dihapus, di semua topik (kecuali sematan terbaru).",
                    "<b>Tindakan ini tidak dapat dibatalkan.</b>",
                    f"Berlaku {BATAS_KONFIRMASI} detik."))
     ctx.chat_data.setdefault("konfirmasi", {})[tanya.message_id] = (
@@ -211,12 +212,11 @@ async def klik_hapus(update, ctx):
         else:
             await q.edit_message_text(kartu("⏳ MEMBERSIHKAN", "Mohon tunggu sebentar."))
             riwayat.buang(chat_id, [data[2]])
-            catatan = riwayat.daftar(chat_id)
             akhir = tanya.message_id
-            awal = min(min(catatan, default=akhir), akhir - MUNDUR_MIN)
             sematan = (await ctx.bot.get_chat(chat_id)).pinned_message
             lewati = {akhir, sematan.message_id if sematan else 0}
-            ids = [i for i in range(max(awal, 2), akhir) if i not in lewati]
+            # semua ID, tidak bergantung pada catatan bot, jadi pesan sebelum bot aktif ikut dihapus
+            ids = [i for i in range(max(2, akhir - MAKS_RENTANG), akhir) if i not in lewati]
             terhapus, _ = await hapus_banyak(ctx.bot, chat_id, ids)
             # laporan dikirim sebagai pesan BARU dan dibiarkan, agar grup tidak pernah kosong
             # (grup tanpa pesan bisa tampak hilang dari daftar chat)
@@ -225,7 +225,7 @@ async def klik_hapus(update, ctx):
                 "🧹 PEMBERSIHAN SELESAI",
                 "Riwayat percakapan telah dibersihkan. Grup dan seluruh anggota tetap aman.",
                 f"Pesan anggota tercatat yang dihapus: <b>{terhapus}</b>",
-                "<i>Pesan berusia lebih dari 48 jam tidak dapat dihapus oleh bot.</i>"))
+                "<i>Bila masih ada pesan sangat lama yang tersisa, itu karena dibatasi oleh Telegram.</i>"))
     except TelegramError as e:
         log.warning("Hapus semua gagal di %s: %s", chat_id, e.message)
         await q.edit_message_text(kartu("❌ GAGAL", esc(e.message)))

@@ -162,3 +162,11 @@
 - Kini laporan pembersihan dikirim sebagai pesan baru dan tidak dihapus; pesan awal grup (ID 1) dilewati.
 - Sambutan baru: nama, username, tanggal bergabung, urutan anggota, tata tertib sesuai fitur aktif, jam operasional.
 - Status: diuji dengan simulasi, belum diuji di grup asli.
+
+## Poin 26: /hapussemua untuk pesan yang sudah berjam-jam
+
+- Permintaan: pesan yang sudah berjam-jam tetap harus terhapus.
+- `/hapussemua` kini mencoba semua pesan (hingga 20.000 terbaru), termasuk yang dikirim saat bot mati; tidak berhenti di kegagalan pertama.
+- Sematan terbaru tetap disimpan.
+- Batas Telegram: dokumentasi menyebut 48 jam, tetapi juga menyebut bot admin dengan izin hapus dapat menghapus pesan apa pun di supergrup. Pesan lebih dari 48 jam perlu dites di grup asli.
+- Status: diuji dengan simulasi, belum diuji di grup asli.
