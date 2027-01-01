@@ -10,3 +10,5 @@ point.md
 *.zip
 __pycache__/
 *.pyc
+channel.json
+channel.tmp

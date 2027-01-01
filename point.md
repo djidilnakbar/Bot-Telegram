@@ -177,3 +177,21 @@
 - Popup kini: "AKSES TERBATAS - tombol ini hanya untuk pengelola bot".
 - Menu, panduan, status, teguran, dan notifikasi dirapikan dengan bahasa baku.
 - Popup muncul karena akun penekan tombol tidak ada di `OWNER_IDS`.
+
+## Poin 28: Dukungan channel Telegram
+
+- Permintaan: bot berfungsi di channel, sangat profesional.
+- Dikendalikan lewat chat pribadi bot (posting channel tidak memuat identitas penulis).
+- Perintah: /channel, /tambahchannel, /lepaschannel, /post, /postpin, /unpinchannel, /hapuspost, /hapussemuapost.
+- Sambutan dan pencatatan anggota dimatikan untuk channel.
+- Komentar channel dimoderasi lewat grup diskusi (bot admin di grup itu).
+- File baru: app/handlers/channel.py; data di channel.json.
+- Status: diuji dengan simulasi, belum diuji di channel asli.
+
+## Poin 29: Tombol menu bisa dipakai dan status grup dirapikan
+
+- Permintaan: semua menu di kategori bisa dipakai; teks status lebih profesional dan rapi.
+- Tiap kategori punya tombol per perintah: langsung jalan, on/off, atau bot meminta isian (balas pesannya).
+- /pin dan /purge tetap harus membalas pesan tujuan.
+- Status grup: nama, jumlah anggota, kondisi terbuka/tertutup, perlindungan, layanan.
+- Status: diuji dengan simulasi, belum diuji di grup asli.

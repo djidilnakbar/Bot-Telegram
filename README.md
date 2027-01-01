@@ -61,3 +61,11 @@ Jangan pernah mengunggah file `.env`.
 ## 🛠 Perintah Make
 
 `make install`, `make run`, `make update`
+
+## Channel
+
+1. Jadikan bot admin channel (kirim, edit, dan hapus pesan).
+2. Di chat pribadi bot: `/tambahchannel @namachannel` (otomatis bila owner yang menambahkan saat bot aktif).
+3. `/post`, `/postpin`, `/unpinchannel`, `/hapuspost 5`, `/hapussemuapost`.
+
+Fitur moderasi anggota berlaku di grup, termasuk grup diskusi yang tertaut dengan channel.

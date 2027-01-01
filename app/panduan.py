@@ -5,10 +5,19 @@ KATEGORI = {
     "grup": ("⏰ PENGATURAN GRUP", ["jadwal", "buka", "tutup", "sambut", "pengumuman", "pin", "unpin", "unpinall"]),
     "bersih": ("🗑 HAPUS PESAN", ["hapus", "purge", "hapususer", "hapussemua"]),
     "mod": ("🔨 MODERASI", ["ban", "unban", "kick", "mute", "unmute", "resetwarn"]),
+    "channel": ("📢 CHANNEL (chat pribadi)", ["channel", "tambahchannel", "lepaschannel", "post", "postpin", "unpinchannel", "hapuspost", "hapussemuapost"]),
     "alat": ("🧰 ALAT", ["simpan", "catatan", "lihat", "hapuscatatan", "hitung"]),
 }
 
 PANDUAN = {
+    "channel": ("Menampilkan dan memilih channel aktif.", ["/channel"]),
+    "tambahchannel": ("Mendaftarkan channel.", ["/tambahchannel @namachannel"]),
+    "lepaschannel": ("Melepas channel aktif.", ["/lepaschannel"]),
+    "post": ("Mengirim posting; dapat membalas foto atau video.", ["/post Informasi terbaru hari ini.", "/post  (balas pesan)"]),
+    "postpin": ("Mengirim posting lalu menyematkannya.", ["/postpin Pengumuman penting.", "/postpin  (balas pesan)"]),
+    "unpinchannel": ("Melepas seluruh sematan channel.", ["/unpinchannel"]),
+    "hapuspost": ("Menghapus sejumlah posting terakhir.", ["/hapuspost 5"]),
+    "hapussemuapost": ("Menghapus seluruh posting, dengan konfirmasi.", ["/hapussemuapost"]),
     "antilink": ("Menghapus seluruh tautan secara otomatis (on/off).", ["/antilink on"]),
     "antipromo": ("Menghapus pesan promosi secara otomatis (on/off).", ["/antipromo on"]),
     "antispam": ("Membatasi pengirim spam secara otomatis (on/off).", ["/antispam on"]),

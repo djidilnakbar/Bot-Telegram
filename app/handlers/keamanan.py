@@ -1,4 +1,6 @@
 """Saklar fitur dan kata terlarang."""
+from telegram.error import TelegramError
+
 from app.database import grup, save
 from app.utils import zona, bantuan, balas, esc, owner
 
@@ -20,15 +22,33 @@ async def saklar(update, ctx):
 
 @owner(hanya_grup=True)
 async def status(update, ctx):
-    g = grup(update.effective_chat.id)
-    on = lambda v: "🟢 Aktif" if v else "🔴 Nonaktif"
+    chat = update.effective_chat
+    g = grup(chat.id)
+    info = await ctx.bot.get_chat(chat.id)
+    izin = info.permissions
+    try:
+        jumlah = await ctx.bot.get_chat_member_count(chat.id)
+    except TelegramError:
+        jumlah = "-"
+
+    def titik(v):
+        return "🟢" if v else "🔴"
+
     j = g["jadwal"]
-    await balas(update, "📊 STATUS GRUP",
-                "<b>Perlindungan</b>\n"
-                f"• Anti tautan: {on(g['antilink'])}\n• Anti promosi: {on(g['antipromo'])}\n"
-                f"• Anti spam: {on(g['antispam'])}",
-                f"<b>Layanan</b>\n• Sambutan anggota: {on(g['sambut'])}\n"
-                f"• Jadwal operasional: {f'{j[0]} - {j[1]} {zona()}' if j else '🔴 Nonaktif'}")
+    jadwal = f"{titik(j)} Jadwal Otomatis"
+    if j:
+        jadwal += f"\n      {j[0]} - {j[1]} {zona()}"
+    terbuka = bool(izin and izin.can_send_messages)
+    await balas(
+        update, "📊 LAPORAN STATUS GRUP",
+        f"🏷 <b>{esc(info.title)}</b>\n👥 Anggota: <b>{jumlah}</b>\n"
+        f"{'🔓' if terbuka else '🔒'} Kondisi: <b>{'Terbuka' if terbuka else 'Tertutup'}</b>",
+        "<b>🛡 PERLINDUNGAN</b>\n<blockquote>"
+        f"{titik(g['antilink'])} Anti Tautan\n{titik(g['antipromo'])} Anti Promosi\n"
+        f"{titik(g['antispam'])} Anti Spam</blockquote>\n"
+        "<b>⚙️ LAYANAN</b>\n<blockquote>"
+        f"{titik(g['sambut'])} Sambutan Anggota\n{jadwal}</blockquote>",
+        "<i>🟢 Aktif   🔴 Nonaktif</i>")
 
 
 @owner(hanya_grup=True)

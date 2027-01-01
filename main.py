@@ -9,10 +9,12 @@ from app.config import TOKEN, log
 from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
                                 rekam_pesan, simpan_riwayat)
 from app.handlers.catatan import simpan, catatan, lihat, hapuscatatan
+from app.handlers.channel import (channel, tambahchannel, lepaschannel, post, unpinchannel,
+                                  hapuspost, hapussemuapost, klik_channel, status_bot)
 from app.handlers.jadwal import buka_tutup, jadwal, cek_jadwal, klik_buka
 from app.handlers.kalkulator import kalkulator, pm_hitung
 from app.handlers.keamanan import saklar, status, tambahkata, hapuskata, daftarkata
-from app.handlers.menu import menu, klik_menu
+from app.handlers.menu import menu, klik_menu, klik_perintah, terima_isian
 from app.handlers.moderasi import moderasi
 from app.handlers.pengguna import rekam
 from app.handlers.pesan import pengumuman, sematkan
@@ -39,13 +41,23 @@ def main():
         "simpan": simpan, "catatan": catatan, "lihat": lihat,
         "hapuscatatan": hapuscatatan, "hitung": kalkulator,
         "hapus": hapus, "purge": purge, "hapususer": hapususer, "hapussemua": hapussemua,
+        "channel": channel, "tambahchannel": tambahchannel, "lepaschannel": lepaschannel,
+        ("post", "postpin"): post, "unpinchannel": unpinchannel,
+        "hapuspost": hapuspost, "hapussemuapost": hapussemuapost,
     }
+    # daftar fungsi per perintah, dipakai juga oleh tombol menu
+    app.bot_data["perintah"] = {c: f for k, f in perintah.items()
+                                for c in ((k,) if isinstance(k, str) else k)}
     baru = filters.UpdateType.MESSAGE
     for cmd, fungsi in perintah.items():
         app.add_handler(CommandHandler(cmd, fungsi, filters=baru))
     app.add_handler(CallbackQueryHandler(klik_menu, pattern=r"^m:"))
+    app.add_handler(CallbackQueryHandler(klik_perintah, pattern=r"^x:"))
+    app.add_handler(MessageHandler(filters.REPLY & ~filters.COMMAND & baru, terima_isian), group=2)
     app.add_handler(CallbackQueryHandler(klik_hapus, pattern=r"^h:"))
     app.add_handler(CallbackQueryHandler(klik_buka, pattern=r"^j:buka$"))
+    app.add_handler(CallbackQueryHandler(klik_channel, pattern=r"^c:"))
+    app.add_handler(ChatMemberHandler(status_bot, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(ChatMemberHandler(sambut, ChatMemberHandler.CHAT_MEMBER))
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, pm_hitung))
     # grup 1: semua pesan grup diperiksa, termasuk perintah dari member dan pesan yang diedit

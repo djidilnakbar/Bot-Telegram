@@ -24,6 +24,8 @@ def catat(chat_id, user):
 async def rekam(update, ctx):
     cm = update.chat_member
     if cm:
+        if cm.chat.type == "channel":
+            return
         return catat(cm.chat.id, cm.new_chat_member.user)
     msg = update.effective_message
     r = msg.reply_to_message

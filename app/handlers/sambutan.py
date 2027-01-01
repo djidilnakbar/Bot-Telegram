@@ -43,6 +43,8 @@ def teks_sambutan(user, judul_grup, g, jumlah=None):
 
 async def sambut(update, ctx):
     cm = update.chat_member
+    if cm.chat.type == "channel":
+        return
     lama, baru = cm.old_chat_member, cm.new_chat_member
 
     def anggota(m):
