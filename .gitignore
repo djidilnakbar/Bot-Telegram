@@ -4,6 +4,8 @@
 env.bak
 data.json
 data.tmp
+riwayat.json
+riwayat.tmp
 point.md
 *.zip
 __pycache__/

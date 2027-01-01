@@ -4,13 +4,15 @@ from telegram.constants import ParseMode
 from telegram.ext import (Application, CallbackQueryHandler, ChatMemberHandler,
                           CommandHandler, Defaults, MessageHandler, filters)
 
+from app import riwayat
 from app.config import TOKEN, log
+from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
+                                rekam_pesan, simpan_riwayat)
 from app.handlers.catatan import simpan, catatan, lihat, hapuscatatan
-from app.handlers.hapus import hapus, hapussemua, klik_hapus
 from app.handlers.jadwal import buka_tutup, jadwal, cek_jadwal
 from app.handlers.kalkulator import kalkulator, pm_hitung
 from app.handlers.keamanan import saklar, status, tambahkata, hapuskata, daftarkata
-from app.handlers.menu import cara, menu, klik_menu
+from app.handlers.menu import menu, klik_menu
 from app.handlers.moderasi import moderasi
 from app.handlers.pengguna import rekam
 from app.handlers.pesan import pengumuman, sematkan
@@ -21,16 +23,22 @@ async def error(update, ctx):
     log.error("Error: %s", ctx.error, exc_info=ctx.error)
 
 
+async def tutup(app):
+    riwayat.simpan()
+
+
 def main():
-    app = Application.builder().token(TOKEN).defaults(Defaults(parse_mode=ParseMode.HTML)).build()
+    app = Application.builder().token(TOKEN).defaults(Defaults(parse_mode=ParseMode.HTML)) \
+        .post_shutdown(tutup).build()
     perintah = {
         ("start", "menu"): menu, ("antilink", "antipromo", "antispam", "sambut"): saklar,
-        "status": status, "hapus": hapus, "hapussemua": hapussemua, "bantuan": cara, "tambahkata": tambahkata, "hapuskata": hapuskata,
+        "status": status, "tambahkata": tambahkata, "hapuskata": hapuskata,
         "daftarkata": daftarkata, ("buka", "tutup"): buka_tutup, "jadwal": jadwal,
         "pengumuman": pengumuman, ("pin", "unpin", "unpinall"): sematkan,
         ("ban", "unban", "kick", "mute", "unmute", "resetwarn"): tindak,
         "simpan": simpan, "catatan": catatan, "lihat": lihat,
         "hapuscatatan": hapuscatatan, "hitung": kalkulator,
+        ("hapus", "del"): hapus, "purge": purge, "hapususer": hapususer, "hapussemua": hapussemua,
     }
     baru = filters.UpdateType.MESSAGE
     for cmd, fungsi in perintah.items():
@@ -44,7 +52,10 @@ def main():
     # grup -1: catat username lebih dulu
     app.add_handler(MessageHandler(filters.ChatType.GROUPS, rekam), group=-1)
     app.add_handler(ChatMemberHandler(rekam, ChatMemberHandler.CHAT_MEMBER), group=-1)
+    # grup -2: catat ID setiap pesan grup untuk fitur hapus
+    app.add_handler(MessageHandler(filters.ChatType.GROUPS & baru, rekam_pesan), group=-2)
     app.add_error_handler(error)
+    app.job_queue.run_repeating(simpan_riwayat, interval=30, first=30)
     app.job_queue.run_repeating(cek_jadwal, interval=20, first=5,
                                 job_kwargs={"misfire_grace_time": 20, "coalesce": True})
     log.info("Bot berjalan...")

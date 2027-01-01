@@ -79,14 +79,5 @@ def blok(cmd):
     return f"▪️ <b>/{cmd}</b>\n{esc(ket)}\n{baris}"
 
 
-RINGKAS = {"mute": "Bisukan anggota", "hitung": "Kalkulator", "ban": "Blokir anggota"}
-
-
-def ringkas(cmd):
-    """Satu baris untuk menu. Ketuk perintah untuk menyalin."""
-    ket = RINGKAS.get(cmd) or PANDUAN[cmd][0].split(".")[0]
-    return f"<code>/{cmd}</code> — {esc(ket)}"
-
-
 async def bantuan(update, cmd):
     await balas(update, "ℹ️ CARA PAKAI", blok(cmd))

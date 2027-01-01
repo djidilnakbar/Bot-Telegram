@@ -26,9 +26,7 @@ async def simpan(update, ctx):
         return await balas(update, "ℹ️ INFO", "Judul maksimal 50 karakter, isi maksimal 3500 karakter.")
     grup(update.effective_chat.id)["catatan"][judul] = isi
     save()
-    # konfirmasi singkat; isi lengkap dibaca lewat /lihat
-    await update.effective_message.reply_text(
-        f"✅ <b>{esc(judul.upper())}</b> tersimpan.\n\nBaca: <code>/lihat {esc(judul)}</code>")
+    await balas(update, "✅ CATATAN DISIMPAN", f"📌 <b>{esc(judul.upper())}</b>", esc(isi))
 
 
 @owner

@@ -9,6 +9,7 @@ Bot moderasi grup berbasis Python (`python-telegram-bot`).
 - ⏰ Buka dan tutup grup otomatis sesuai jam
 - 📢 Pengumuman dan sematkan pesan
 - 🔨 Ban, kick, dan bisukan
+- 🗑 Hapus pesan: satuan, sejumlah, sejak pesan tertentu, per anggota, atau semua
 - 🧰 Catatan dan kalkulator
 
 ## 🚀 Instalasi (Termux)
@@ -32,6 +33,8 @@ make run
 
 Jadikan bot admin grup dengan izin hapus pesan, batasi anggota, dan sematkan pesan.
 
+Telegram hanya mengizinkan bot menghapus pesan berumur kurang dari 48 jam. `/hapususer` hanya menjangkau pesan yang terlihat bot sejak fitur ini terpasang.
+
 ## 🔄 Update Otomatis
 
 `make run` memeriksa GitHub tiap 60 detik, memasang versi baru, lalu menyalakan ulang bot. `make update` memasang versi baru saat itu juga.
@@ -47,6 +50,11 @@ Jangan pernah mengunggah file `.env`.
 | `/menu` | Membuka menu |
 | `/jadwal 07:00 - 23:00` | Jadwal buka dan tutup grup |
 | `/mute @username 10m` | Bisukan anggota (bisa juga ID atau balas pesan) |
+| `/hapus` (balas pesan) | Hapus pesan yang dibalas |
+| `/hapus 20` | Hapus 20 pesan terakhir |
+| `/purge` (balas pesan) | Hapus dari pesan itu sampai terbaru |
+| `/hapususer @username` | Hapus pesan satu anggota |
+| `/hapussemua` | Hapus semua pesan (dengan konfirmasi) |
 | `/pin` | Sematkan pesan yang dibalas |
 | `/pengumuman <teks>` | Kirim pengumuman |
 

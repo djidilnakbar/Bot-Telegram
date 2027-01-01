@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from telegram import ChatPermissions
 from telegram.error import TelegramError
 
+from app import riwayat
 from app.config import (DUP_MAX, DUP_SEC, FLOOD_MAX, FLOOD_MUTE_MIN, FLOOD_SEC, MAX_WARN,
                         OWNERS, TZ, WARN_MUTE_MIN, JEDA_HAPUS, log)
 from app.database import grup, save
@@ -80,6 +81,7 @@ async def hapus_pesan(ctx):
     chat_id, ids = ctx.job.data
     try:
         await ctx.bot.delete_messages(chat_id, ids)
+        riwayat.buang(chat_id, ids)
     except TelegramError as e:
         log.warning("Gagal menghapus di %s: %s", chat_id, e.message)
 

@@ -1,6 +1,6 @@
 # Catatan Diskusi: Bot Telegram Moderasi Grup
 
-> Untuk lanjut di akun lain: unggah `point.md`, `bot.py`, dan `requirements.txt`, lalu tulis "lanjutkan diskusi".
+> Untuk lanjut di akun lain: unggah `bot-telegram-grup.zip` (sudah berisi `point.md`), lalu tulis "lanjutkan diskusi".
 
 ## Poin 1: Permintaan awal (1 Januari 2027)
 
@@ -127,11 +127,15 @@
 - Keluhan: yang terbaca hanya kalimat depan. Isi kini disimpan utuh dan ditampilkan saat disimpan serta di `/catatan`.
 - Judul banyak kata pakai `|`; bisa juga balas pesan dengan `/simpan judul`.
 
-## Poin 22: Menu ringkas dan hapus pesan
+## Poin 22: Fitur hapus pesan
 
-- Menu satu baris per perintah; contoh lengkap lewat `/bantuan <perintah>`.
-- `/hapus` (balas pesan), `/hapus 20`, `/hapussemua` (dengan konfirmasi, maks. 1000 pesan).
-
-## Poin 23: Teks simpan diringkas
-
-- Konfirmasi `/simpan` hanya judul dan cara membaca; panduan cukup satu contoh.
+- Permintaan: hapus pesan, hapus pesan yang dibalas, dan hapus semua; tampilan sangat profesional.
+- `/hapus` atau `/del` (balas pesan): hapus pesan itu (album ikut) beserta perintahnya.
+- `/hapus 20`: hapus 20 pesan terakhir (maksimal 1000).
+- `/purge` (balas pesan): hapus dari pesan itu sampai terbaru.
+- `/hapususer` (balas / @username / ID): hapus pesan satu anggota.
+- `/hapussemua`: tombol konfirmasi 60 detik, hanya bisa ditekan owner yang meminta. Sematan terbaru tidak dihapus.
+- Khusus owner. Laporan hasil terhapus sendiri setelah 5 detik. Tombol menu baru: Hapus Pesan.
+- Batas Telegram: hanya pesan kurang dari 48 jam; bot harus admin dengan izin Hapus pesan.
+- File baru: `app/riwayat.py` (catatan ID pesan, tanpa isi, di `riwayat.json`) dan `app/handlers/hapus.py`.
+- Status: diuji dengan simulasi, belum diuji di grup Telegram asli.
