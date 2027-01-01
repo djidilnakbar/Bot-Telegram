@@ -14,8 +14,6 @@ channel.json
 channel.tmp
 isian.json
 isian.tmp
-balasan.json
-balasan.tmp
 *.lock
 grup.json
 grup.tmp

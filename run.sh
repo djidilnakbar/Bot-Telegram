@@ -36,19 +36,12 @@ fi
 
 trap 'henti; exit 0' INT TERM
 cek_update
-# konfigurasi belum benar: buka pengaturan (hanya bila ada keyboard)
-if ! python -c 'import app.config' 2>/dev/null; then
-    if [ -t 0 ] && [ -f atur.py ]; then python atur.py || exit 78
-    else python -c 'import app.config'; exit 1; fi
-fi
 mulai
 while true; do
     sleep "$JEDA" & wait $!
     if cek_update || [ "$(git rev-parse HEAD 2>/dev/null)" != "$VERSI" ]; then
         henti; mulai
     elif ! kill -0 "$PID" 2>/dev/null; then
-        wait "$PID"
-        [ $? -eq 78 ] && { log "Konfigurasi salah. Jalankan: make setup"; exit 78; }
         log "Bot berhenti, menyalakan ulang..."
         mulai
     fi
