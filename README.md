@@ -62,6 +62,14 @@ Jangan pernah mengunggah file `.env`.
 
 `make install`, `make run`, `make update`
 
+## Balas Pesan lewat Tautan (chat pribadi)
+
+1. Di grup atau channel, tekan pesan lalu pilih **Salin Tautan**.
+2. Tempel tautan di chat pribadi bot.
+3. Balas pertanyaan bot dengan teks atau media.
+
+Cara cepat: `https://t.me/namagrup/123 Terima kasih.` atau `/balas tautan teks`.
+
 ## Channel
 
 1. Jadikan bot admin channel (kirim, edit, dan hapus pesan).

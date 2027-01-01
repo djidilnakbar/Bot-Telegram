@@ -24,6 +24,8 @@ from app.handlers.moderasi import moderasi
 from app.handlers.pengguna import rekam
 from app.handlers.pesan import pengumuman, sematkan
 from app.handlers.sambutan import sambut
+from app.handlers.tautan import (RE_TAUTAN, balas_tautan, klik_tautan, terima_jawaban,
+                                 terima_tautan)
 from app.handlers.tindakan import tindak
 
 async def error(update, ctx):
@@ -53,6 +55,7 @@ def main():
         "tandatangan": tandatangan, "jadwalpost": jadwalpost, "antrian": antrian,
         "batalpost": batalpost, "editpost": editpost, "polling": polling,
         "infochannel": infochannel, "sambutchannel": sambutchannel,
+        "balas": balas_tautan,
     }
     # daftar fungsi per perintah, dipakai juga oleh tombol menu
     app.bot_data["perintah"] = {c: f for k, f in perintah.items()
@@ -67,9 +70,15 @@ def main():
     app.add_handler(CallbackQueryHandler(sekali(klik_buka), pattern=r"^j:buka$"))
     app.add_handler(CallbackQueryHandler(sekali(klik_channel), pattern=r"^c:"))
     app.add_handler(CallbackQueryHandler(sekali(klik_grup), pattern=r"^g:"))
+    app.add_handler(CallbackQueryHandler(klik_tautan, pattern=r"^b:"))
     app.add_handler(ChatMemberHandler(status_bot, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(ChatMemberHandler(sambut, ChatMemberHandler.CHAT_MEMBER))
+    # harus sebelum kalkulator: tautan pesan di chat pribadi berarti ingin membalas
+    app.add_handler(MessageHandler(filters.ChatType.PRIVATE & baru & filters.Regex(RE_TAUTAN), terima_tautan))
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, pm_hitung))
+    # grup 3: jawaban untuk pertanyaan "BALAS PESAN", termasuk media
+    app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.REPLY & ~filters.COMMAND & baru,
+                                   terima_jawaban), group=3)
     # grup 1: semua pesan grup diperiksa, termasuk perintah dari member dan pesan yang diedit
     app.add_handler(MessageHandler(filters.ChatType.GROUPS & ~filters.StatusUpdate.ALL, moderasi), group=1)
     # grup -1: catat username lebih dulu

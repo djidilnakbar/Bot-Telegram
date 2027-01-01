@@ -375,3 +375,16 @@
 - Diubah: app/jarak.py, app/handlers/channel.py.
 - Status: diuji simulasi, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 50: Balas pesan lewat "Salin Tautan" (1 Januari 2027)
+
+- Permintaan: bisa membalas pesan dengan menggunakan salin tautan, hanya di chat pribadi, sangat profesional.
+- Cara pakai: salin tautan pesan di grup/channel -> tempel di chat pribadi bot -> balas pertanyaan bot dengan teks atau media.
+- Cara cepat: `tautan teks balasan` dalam satu pesan, atau `/balas tautan teks`.
+- Setelah terkirim ada tombol: Lihat Balasan, Balas Lagi, Hapus Balasan. Tombol "Balas Pesan" ada di menu utama chat pribadi.
+- Khusus owner. Di grup, /balas hanya memberi tahu bahwa fitur ini untuk chat pribadi.
+- Syarat: bot ada di grup tujuan; di channel bot harus admin.
+- Batas: album belum didukung (satu media per balasan); pesan yang sudah dihapus tidak bisa dibalas.
+- File baru: app/handlers/tautan.py. Diubah: main.py, menu.py, README.md, .gitignore.
+- Status: diuji simulasi dengan tiruan pustaka Telegram, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

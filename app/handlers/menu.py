@@ -9,6 +9,7 @@ from app import jarak
 from app.handlers import channel as kanal
 from app.config import OWNERS, ROOT
 from app.database import grup, save
+from app.handlers.tautan import PANDUAN_BALAS
 from app.panduan import KATEGORI, PANDUAN
 from app.utils import blok, esc, kartu, nama, owner
 
@@ -101,7 +102,7 @@ UTAMA = InlineKeyboardMarkup([
     [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
     [Btn("🗑 Hapus Pesan", callback_data="m:bersih"), Btn("📢 Channel", callback_data="m:channel")],
     [Btn("📋 Semua Menu", callback_data="m:semua")],
-    [Btn("👥 Pilih Grup", callback_data="x:grup")],
+    [Btn("👥 Pilih Grup", callback_data="x:grup"), Btn("↩️ Balas Pesan", callback_data="m:balas")],
 ])
 # di grup: tanpa Channel dan Pilih Grup, karena perintah otomatis berlaku untuk grup itu
 UTAMA_GRUP = InlineKeyboardMarkup([
@@ -116,6 +117,8 @@ def beranda(chat):
 
 
 def tombol(kunci, chat):
+    if kunci == "balas":
+        return InlineKeyboardMarkup([[Btn("⬅️ Beranda", callback_data="m:beranda")]])
     if kunci not in KATEGORI:
         return beranda(chat)
     satu, baris = [], []
@@ -151,10 +154,14 @@ def halaman(kunci, chat):
         judul, daftar = KATEGORI[kunci]
         return kartu(judul, *map(blok, daftar),
                      "<i>Tekan tombol di bawah untuk menjalankan perintah.</i>")
+    if kunci == "balas":
+        return kartu("↩️ BALAS LEWAT TAUTAN", *PANDUAN_BALAS)
     if kunci == "semua":
         bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"/{c}" for c in daftar)
                   for kat, (judul, daftar) in KATEGORI.items()
                   if kat != "channel" or chat.type == "private"]
+        if chat.type == "private":
+            bagian.append("<b>【 ↩️ BALAS PESAN 】</b>\n/balas")
         return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)
     return kartu("🤖 PUSAT KENDALI GRUP", "Selamat datang di layanan moderasi grup.",
                  "Silakan pilih kategori di bawah ini.")
@@ -167,7 +174,7 @@ async def menu(update, ctx):
 
 
 async def _tampilkan(q, kunci, chat):
-    if kunci == "channel" and chat.type != "private":
+    if kunci in ("channel", "balas") and chat.type != "private":
         kunci = "beranda"  # tombol dari menu lama di grup
     try:
         await q.edit_message_text(halaman(kunci, chat), reply_markup=tombol(kunci, chat))
