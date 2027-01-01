@@ -26,7 +26,7 @@ LANGSUNG = {
     "antrian": "🗓 Antrian", "infochannel": "📈 Info Channel",
 }
 SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
-          "antispam": "Anti Spam", "sambut": "Sambutan", "anticulik": "Anti Culik"}
+          "antispam": "Anti Spam", "sambut": "Sambutan"}
 # tombol yang meminta isian: (label, petunjuk)
 ISIAN = {
     "tambahkata": ("➕ Tambah Kata", "Kata yang akan dilarang."),
@@ -103,11 +103,21 @@ UTAMA = InlineKeyboardMarkup([
     [Btn("📋 Semua Menu", callback_data="m:semua")],
     [Btn("👥 Pilih Grup", callback_data="x:grup")],
 ])
+# di grup: tanpa Channel dan Pilih Grup, karena perintah otomatis berlaku untuk grup itu
+UTAMA_GRUP = InlineKeyboardMarkup([
+    *UTAMA.inline_keyboard[:2],
+    [UTAMA.inline_keyboard[2][0]],
+    UTAMA.inline_keyboard[3],
+])
+
+
+def beranda(chat):
+    return UTAMA if chat.type == "private" else UTAMA_GRUP
 
 
 def tombol(kunci, chat):
     if kunci not in KATEGORI:
-        return UTAMA
+        return beranda(chat)
     satu, baris = [], []
     for cmd in KATEGORI[kunci][1]:
         if cmd in SAKLAR:
@@ -136,14 +146,15 @@ def tombol(kunci, chat):
     return InlineKeyboardMarkup(baris)
 
 
-def halaman(kunci):
+def halaman(kunci, chat):
     if kunci in KATEGORI:
         judul, daftar = KATEGORI[kunci]
         return kartu(judul, *map(blok, daftar),
                      "<i>Tekan tombol di bawah untuk menjalankan perintah.</i>")
     if kunci == "semua":
         bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"/{c}" for c in daftar)
-                  for judul, daftar in KATEGORI.values()]
+                  for kat, (judul, daftar) in KATEGORI.items()
+                  if kat != "channel" or chat.type == "private"]
         return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)
     return kartu("🤖 PUSAT KENDALI GRUP", "Selamat datang di layanan moderasi grup.",
                  "Silakan pilih kategori di bawah ini.")
@@ -151,12 +162,15 @@ def halaman(kunci):
 
 @owner
 async def menu(update, ctx):
-    await update.effective_chat.send_message(halaman("beranda"), reply_markup=UTAMA)
+    await update.effective_chat.send_message(halaman("beranda", update.effective_chat),
+                                             reply_markup=beranda(update.effective_chat))
 
 
 async def _tampilkan(q, kunci, chat):
+    if kunci == "channel" and chat.type != "private":
+        kunci = "beranda"  # tombol dari menu lama di grup
     try:
-        await q.edit_message_text(halaman(kunci), reply_markup=tombol(kunci, chat))
+        await q.edit_message_text(halaman(kunci, chat), reply_markup=tombol(kunci, chat))
     except TelegramError:
         pass  # halaman sama ditekan dua kali
 

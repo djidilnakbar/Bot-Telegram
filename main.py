@@ -6,7 +6,6 @@ from telegram.ext import (Application, CallbackQueryHandler, ChatMemberHandler,
 
 from app import riwayat
 from app.antiganda import kunci_tunggal, sekali
-from app.handlers.anticulik import anticulik
 from app.handlers.grup import pilih_grup
 from app.jarak import klik_grup
 from app.config import TOKEN, log
@@ -40,7 +39,7 @@ def main():
     app = Application.builder().token(TOKEN).defaults(Defaults(parse_mode=ParseMode.HTML)) \
         .post_shutdown(tutup).build()
     perintah = {
-        ("start", "menu"): menu, "grup": pilih_grup, ("antilink", "antipromo", "antispam", "sambut", "anticulik"): saklar,
+        ("start", "menu"): menu, "grup": pilih_grup, ("antilink", "antipromo", "antispam", "sambut"): saklar,
         "status": status, "tambahkata": tambahkata, "hapuskata": hapuskata,
         "daftarkata": daftarkata, ("buka", "tutup"): buka_tutup, "jadwal": jadwal,
         "pengumuman": pengumuman, ("pin", "unpin", "unpinall"): sematkan,
@@ -78,8 +77,6 @@ def main():
     app.add_handler(ChatMemberHandler(rekam, ChatMemberHandler.CHAT_MEMBER), group=-1)
     # grup -2: catat ID setiap pesan grup untuk fitur hapus
     app.add_handler(MessageHandler(filters.ChatType.GROUPS & baru, rekam_pesan), group=-2)
-    app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS
-                                   | filters.StatusUpdate.LEFT_CHAT_MEMBER, anticulik), group=3)
     app.add_error_handler(error)
     app.job_queue.run_repeating(simpan_riwayat, interval=30, first=30)
     app.job_queue.run_repeating(cek_jadwal, interval=20, first=5,

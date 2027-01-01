@@ -1,7 +1,7 @@
 """Teks panduan: perintah -> (keterangan, contoh)."""
 
 KATEGORI = {
-    "aman": ("🛡 KEAMANAN", ["antilink", "antipromo", "antispam", "anticulik", "tambahkata", "hapuskata", "daftarkata", "status"]),
+    "aman": ("🛡 KEAMANAN", ["antilink", "antipromo", "antispam", "tambahkata", "hapuskata", "daftarkata", "status"]),
     "grup": ("⏰ PENGATURAN GRUP", ["jadwal", "buka", "tutup", "sambut", "pengumuman", "pin", "unpin", "unpinall"]),
     "bersih": ("🗑 HAPUS PESAN", ["hapus", "purge", "hapususer", "hapussemua"]),
     "mod": ("🔨 MODERASI", ["ban", "unban", "kick", "mute", "unmute", "resetwarn"]),
@@ -29,7 +29,6 @@ PANDUAN = {
     "antilink": ("Menghapus seluruh tautan secara otomatis (on/off).", ["/antilink on"]),
     "antipromo": ("Menghapus pesan promosi secara otomatis (on/off).", ["/antipromo on"]),
     "antispam": ("Membatasi pengirim spam secara otomatis (on/off).", ["/antispam on"]),
-    "anticulik": ("Hapus notifikasi anggota masuk/keluar dan tolak bot asing (on/off).", ["/anticulik on"]),
     "tambahkata": ("Menambahkan kata ke daftar terlarang.", ["/tambahkata open jasa"]),
     "hapuskata": ("Menghapus kata dari daftar terlarang.", ["/hapuskata jasa"]),
     "daftarkata": ("Menampilkan seluruh kata terlarang.", ["/daftarkata"]),

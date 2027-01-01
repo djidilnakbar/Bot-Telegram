@@ -18,5 +18,4 @@ def grup(chat_id):
         "kata": list(KATA_PROMO), "warn": {}, "catatan": {},
         "jadwal": None, "jadwal_state": None, "izin": None,
     })
-    g.setdefault("anticulik", True)  # grup lama ikut terlindungi
     return g

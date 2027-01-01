@@ -9,6 +9,7 @@ import time
 from telegram import InlineKeyboardButton as Btn, InlineKeyboardMarkup
 from telegram.error import TelegramError
 
+from app import jarak
 from app.config import OWNERS, ROOT, log
 from app.handlers.hapus import MAKS_ANGKA, MAKS_RENTANG, hapus_banyak
 from app.utils import balas, bantuan, esc, isi_perintah, kartu, owner, tandai_gagal
@@ -229,6 +230,12 @@ async def klik_channel(update, ctx):
 async def status_bot(update, ctx):
     """Daftarkan channel otomatis saat owner menjadikan bot admin."""
     cm = update.my_chat_member
+    if (cm.chat.type != "channel" and cm.old_chat_member.status in ("left", "kicked")
+            and cm.new_chat_member.status in ("member", "administrator")):
+        if cm.from_user.id in OWNERS:  # owner memasukkan bot: masuk daftar lagi
+            jarak.pulihkan(cm.chat)
+        else:
+            jarak.daftarkan(cm.chat)
     if (cm.chat.type != "channel" or cm.from_user.id not in OWNERS
             or cm.new_chat_member.status != "administrator"):
         return

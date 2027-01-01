@@ -334,3 +334,44 @@
 - Di chat pribadi mengikuti grup/channel aktif; bila grup belum dipilih tombol bertanda putih.
 - Diubah: menu.py, antiganda.py. Status: diuji simulasi, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 46: Anti Culik dihapus (1 Januari 2027)
+
+- Permintaan: hapus anti culik.
+- Dihapus: app/handlers/anticulik.py, perintah /anticulik, tombol, status, dan panduannya.
+- Username kembali tampil di sambutan. Notifikasi masuk/keluar dan bot yang dimasukkan anggota tidak lagi ditangani.
+- Anti promosi (Poin 42-43) tetap aktif.
+- Diubah: main.py, keamanan.py, menu.py, sambutan.py, database.py, panduan.py.
+- Status: dicek kompilasi, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 47: Hapus grup dari daftar (1 Januari 2027)
+
+- Permintaan: grup bisa dihapus, sangat profesional.
+- Baru: /grup -> "Hapus Grup" -> pilih grup -> konfirmasi: "Hapus dari Daftar" (bot tetap di grup) atau "Keluarkan Bot" (bot keluar, pengaturan grup dihapus).
+- Grup bernama sama diberi 4 angka terakhir ID.
+- Memunculkan lagi: kirim /grup di grup itu, atau masukkan ulang bot.
+- Batas: grup Telegram-nya sendiri tidak bisa dihapus lewat bot.
+- Diubah: app/jarak.py, app/handlers/grup.py, app/handlers/channel.py.
+- Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 48: Menu grup disederhanakan, grup terpilih otomatis (1 Januari 2027)
+
+- Permintaan: Channel dan Pilih Grup hanya di chat pribadi; grup otomatis terpilih saat bot dimasukkan.
+- Menu di grup: tanpa Channel dan Pilih Grup (termasuk di "Semua Menu"). Perintah di grup berlaku untuk grup itu.
+- Chat pribadi: menu lengkap, semua grup terlihat.
+- Owner memasukkan bot ke grup: grup itu langsung bertanda centang. Orang lain yang memasukkan: hanya masuk daftar.
+- Diubah: menu.py, channel.py, jarak.py.
+- Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 49: Tidak ada centang otomatis (1 Januari 2027)
+
+- Permintaan: grup jangan tercentang otomatis (membatalkan bagian centang otomatis Poin 48).
+- Centang hanya muncul setelah owner menekan grup di "Pilih Grup", walaupun grupnya cuma satu.
+- Pilihan yang sudah tersimpan sebelumnya tetap berlaku sampai diganti.
+- Bila belum memilih, perintah grup di chat pribadi meminta pilih grup dulu.
+- Diubah: app/jarak.py, app/handlers/channel.py.
+- Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
