@@ -196,6 +196,10 @@ async def klik_channel(update, ctx):
     if aksi == "hapus" and time.time() > int(arg[1]):
         return await q.answer("Waktu konfirmasi telah berakhir. Silakan kirim ulang perintah.",
                               show_alert=True)
+    if aksi == "pilih" and arg[0] in data["channel"] and aktif(uid) == int(arg[0]):
+        data["aktif"][str(uid)] = int(arg[0])
+        simpan_data()
+        return await q.answer("✅ Channel ini sudah aktif.")  # tidak ada yang perlu diubah
     await q.answer()
     try:
         if aksi == "batal":
@@ -214,6 +218,8 @@ async def klik_channel(update, ctx):
                 hasil.append("Sebagian posting lama tidak dapat dihapus karena dibatasi oleh Telegram.")
             await q.edit_message_text(kartu("🧹 PEMBERSIHAN SELESAI", *hasil))
     except TelegramError as e:
+        if "not modified" in e.message.lower():  # tombol ditekan dua kali
+            return
         log.warning("Aksi channel gagal: %s", e.message)
         await q.edit_message_text(kartu("❌ GAGAL", esc(e.message)))
 

@@ -195,3 +195,10 @@
 - /pin dan /purge tetap harus membalas pesan tujuan.
 - Status grup: nama, jumlah anggota, kondisi terbuka/tertutup, perlindungan, layanan.
 - Status: diuji dengan simulasi, belum diuji di grup asli.
+
+## Poin 30: Error "Message is not modified"
+
+- Screenshot: pesan GAGAL saat memilih channel yang sudah aktif.
+- Diperbaiki: kini muncul notifikasi "Channel ini sudah aktif"; tekan ganda diabaikan.
+- Label tombol yang terpotong dipendekkan.
+- Status: diuji dengan simulasi, belum dikonfirmasi di Telegram asli.

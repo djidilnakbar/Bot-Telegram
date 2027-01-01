@@ -16,10 +16,10 @@ AKSES = ("🔒 AKSES TERBATAS\n\nMohon maaf, tombol ini hanya dapat digunakan "
 LANGSUNG = {
     "daftarkata": "🚫 Daftar Kata", "status": "📊 Status Grup",
     "buka": "🔓 Buka Grup", "tutup": "🔒 Tutup Grup",
-    "unpin": "📍 Lepas Sematan", "unpinall": "🧹 Lepas Semua Sematan",
+    "unpin": "📍 Lepas Sematan", "unpinall": "🧹 Lepas Semua",
     "hapussemua": "🗑 Hapus Semua", "channel": "📢 Pilih Channel",
     "lepaschannel": "➖ Lepas Channel", "unpinchannel": "📍 Lepas Sematan",
-    "hapussemuapost": "🗑 Hapus Semua Posting", "catatan": "🗒 Daftar Catatan",
+    "hapussemuapost": "🗑 Hapus Semua", "catatan": "🗒 Daftar Catatan",
 }
 SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
           "antispam": "Anti Spam", "sambut": "Sambutan"}
@@ -39,7 +39,7 @@ ISIAN = {
     "resetwarn": ("🧽 Reset Peringatan", "@username atau ID anggota."),
     "tambahchannel": ("➕ Tambah Channel", "@username channel atau ID yang diawali -100."),
     "post": ("📝 Posting", "Kirim isi posting (teks, foto, atau video)."),
-    "postpin": ("📌 Posting + Sematkan", "Kirim isi posting (teks, foto, atau video)."),
+    "postpin": ("📌 Post + Sematkan", "Kirim isi posting (teks, foto, atau video)."),
     "hapuspost": ("🔢 Hapus Posting", "Jumlah posting yang dihapus, contoh: 5"),
     "simpan": ("💾 Simpan Catatan", "Judul lalu isi, contoh: aturan Dilarang spam."),
     "lihat": ("🔍 Baca Catatan", "Judul catatan."),
@@ -47,7 +47,7 @@ ISIAN = {
     "hitung": ("🧮 Kalkulator", "Perhitungan, contoh: 12 x (3 + 4)"),
 }
 # perintah yang harus membalas pesan tertentu
-BALASAN = {"pin": "📌 Sematkan", "purge": "🧹 Bersihkan dari Pesan"}
+BALASAN = {"pin": "📌 Sematkan", "purge": "🧹 Bersihkan"}
 SALIN = ("post", "postpin")  # isian disalin utuh, termasuk media dan format
 
 UTAMA = InlineKeyboardMarkup([
@@ -79,7 +79,7 @@ def tombol(kunci, chat):
         if cmd == "jadwal":
             satu.append(Btn("🚫 Matikan Jadwal", callback_data="x:jadwal:off"))
     baris += [satu[i:i + 2] for i in range(0, len(satu), 2)]
-    baris.append([Btn("⬅️ Kembali ke Beranda", callback_data="m:beranda")])
+    baris.append([Btn("⬅️ Beranda", callback_data="m:beranda")])
     return InlineKeyboardMarkup(baris)
 
 
