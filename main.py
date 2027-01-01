@@ -11,6 +11,8 @@ from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
 from app.handlers.catatan import simpan, catatan, lihat, hapuscatatan
 from app.handlers.channel import (channel, tambahchannel, lepaschannel, post, unpinchannel,
                                   hapuspost, hapussemuapost, klik_channel, status_bot)
+from app.handlers.channel_pro import (tandatangan, jadwalpost, antrian, batalpost,
+                                      cek_antrian, editpost, polling, infochannel, sambutchannel)
 from app.handlers.jadwal import buka_tutup, jadwal, cek_jadwal, klik_buka
 from app.handlers.kalkulator import kalkulator, pm_hitung
 from app.handlers.keamanan import saklar, status, tambahkata, hapuskata, daftarkata
@@ -44,6 +46,9 @@ def main():
         "channel": channel, "tambahchannel": tambahchannel, "lepaschannel": lepaschannel,
         ("post", "postpin"): post, "unpinchannel": unpinchannel,
         "hapuspost": hapuspost, "hapussemuapost": hapussemuapost,
+        "tandatangan": tandatangan, "jadwalpost": jadwalpost, "antrian": antrian,
+        "batalpost": batalpost, "editpost": editpost, "polling": polling,
+        "infochannel": infochannel, "sambutchannel": sambutchannel,
     }
     # daftar fungsi per perintah, dipakai juga oleh tombol menu
     app.bot_data["perintah"] = {c: f for k, f in perintah.items()
@@ -70,6 +75,8 @@ def main():
     app.add_error_handler(error)
     app.job_queue.run_repeating(simpan_riwayat, interval=30, first=30)
     app.job_queue.run_repeating(cek_jadwal, interval=20, first=5,
+                                job_kwargs={"misfire_grace_time": 20, "coalesce": True})
+    app.job_queue.run_repeating(cek_antrian, interval=20, first=10,
                                 job_kwargs={"misfire_grace_time": 20, "coalesce": True})
     log.info("Bot berjalan...")
     app.run_polling(allowed_updates=Update.ALL_TYPES)

@@ -202,3 +202,29 @@
 - Diperbaiki: kini muncul notifikasi "Channel ini sudah aktif"; tekan ganda diabaikan.
 - Label tombol yang terpotong dipendekkan.
 - Status: diuji dengan simulasi, belum dikonfirmasi di Telegram asli.
+
+## Poin 31: Fitur yang bisa dipakai di channel (1 Januari 2027)
+
+- Dikendalikan owner lewat chat pribadi bot, bukan diketik di channel.
+- Perintah: /channel, /tambahchannel, /lepaschannel, /post, /postpin, /unpinchannel, /hapuspost, /hapussemuapost.
+- Tidak berlaku di channel: sambutan, anti link/promosi/spam, ban/kick/mute, jadwal buka/tutup, catatan. Komentar dimoderasi lewat grup diskusi.
+- Dicek dari kode, belum diuji di channel asli. Kode tidak diubah.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 32: Fitur lanjutan channel (1 Januari 2027)
+
+- Permintaan: tambah fitur channel, sangat profesional.
+- Baru: /jadwalpost, /antrian, /batalpost, /editpost, /polling, /tandatangan, /infochannel, tombol tautan (`tombol: Label - https://...`). Ada juga di menu Channel.
+- /post kini mempertahankan format teks dari pesan yang dibalas dan menampilkan nomor posting.
+- File baru: app/handlers/channel_pro.py. Diubah: channel.py, menu.py, panduan.py, main.py, README.md.
+- Jadwal terlambat lebih dari 1 jam tidak dikirim, owner diberi tahu.
+- Status: diuji dengan simulasi (library Telegram tiruan), belum diuji di Telegram asli.
+
+## Poin 33: Sapaan pelanggan baru di channel (1 Januari 2027)
+
+- Permintaan: sapa tiap ada yang join channel, sangat profesional.
+- Bawaan aktif; matikan dengan /sambutchannel off (ada juga di menu Channel).
+- Yang bergabung dalam 10 detik disapa sekaligus; pesan senyap; sapaan lama dihapus.
+- Syarat: bot admin channel dan channel terdaftar (/tambahchannel). Nama pelanggan baru terlihat publik di channel.
+- /hapuspost bisa ikut menghitung pesan sapaan sebagai posting terakhir.
+- Status: diuji dengan simulasi, belum diuji di channel asli.

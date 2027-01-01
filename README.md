@@ -69,3 +69,13 @@ Jangan pernah mengunggah file `.env`.
 3. `/post`, `/postpin`, `/unpinchannel`, `/hapuspost 5`, `/hapussemuapost`.
 
 Fitur moderasi anggota berlaku di grup, termasuk grup diskusi yang tertaut dengan channel.
+
+### Fitur lanjutan channel
+
+- `/jadwalpost [hari/bulan] jam:menit isi`, `/antrian`, `/batalpost nomor`
+- `/editpost nomor teks`, `/polling tanya | a | b`
+- `/tandatangan teks|off`, `/infochannel`
+- `/sambutchannel on|off`: sapaan pelanggan baru (bawaan aktif, senyap, hanya sapaan terbaru disimpan).
+- Tombol tautan: tambahkan baris `tombol: Label - https://alamat` pada isi posting.
+
+Jadwal yang terlewat lebih dari 1 jam (bot mati) tidak dikirim dan dilaporkan ke owner.

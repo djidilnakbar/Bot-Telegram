@@ -5,6 +5,7 @@ from telegram.error import TelegramError
 
 from app.config import TZ
 from app.database import grup
+from app.handlers.channel_pro import sapa_masuk
 from app.utils import esc, kartu, nama, zona
 
 BULAN = ("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
@@ -43,8 +44,6 @@ def teks_sambutan(user, judul_grup, g, jumlah=None):
 
 async def sambut(update, ctx):
     cm = update.chat_member
-    if cm.chat.type == "channel":
-        return
     lama, baru = cm.old_chat_member, cm.new_chat_member
 
     def anggota(m):
@@ -53,6 +52,8 @@ async def sambut(update, ctx):
 
     if anggota(lama) or not anggota(baru) or baru.user.is_bot:
         return
+    if cm.chat.type == "channel":
+        return await sapa_masuk(ctx, cm.chat, baru.user)
     g = grup(cm.chat.id)
     if not g["sambut"]:
         return

@@ -122,14 +122,12 @@ async def post(update, ctx):
     cid = await _channel_aktif(update)
     if not cid:
         return
-    if r:
-        kirim = await ctx.bot.copy_message(cid, msg.chat_id, r.message_id)
-    else:
-        kirim = await ctx.bot.send_message(cid, esc(teks))
-    hasil = f"Posting berhasil dikirim ke <b>{judul(cid)}</b>."
+    from app.handlers.channel_pro import kirim, muatan  # hindari impor melingkar
+    nomor = await kirim(ctx.bot, cid, muatan(msg, teks))
+    hasil = f"Posting berhasil dikirim ke <b>{judul(cid)}</b>.\nNomor posting: <code>{nomor}</code>"
     if sematkan:
         try:
-            await ctx.bot.pin_chat_message(cid, kirim.message_id)
+            await ctx.bot.pin_chat_message(cid, nomor)
             hasil += "\nPosting telah disematkan."
         except TelegramError as e:  # posting sudah terkirim, jangan dianggap gagal
             hasil += f"\nSematan gagal: {esc(e.message)}"

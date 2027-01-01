@@ -20,6 +20,7 @@ LANGSUNG = {
     "hapussemua": "🗑 Hapus Semua", "channel": "📢 Pilih Channel",
     "lepaschannel": "➖ Lepas Channel", "unpinchannel": "📍 Lepas Sematan",
     "hapussemuapost": "🗑 Hapus Semua", "catatan": "🗒 Daftar Catatan",
+    "antrian": "🗓 Antrian", "infochannel": "📈 Info Channel",
 }
 SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
           "antispam": "Anti Spam", "sambut": "Sambutan"}
@@ -41,6 +42,12 @@ ISIAN = {
     "post": ("📝 Posting", "Kirim isi posting (teks, foto, atau video)."),
     "postpin": ("📌 Post + Sematkan", "Kirim isi posting (teks, foto, atau video)."),
     "hapuspost": ("🔢 Hapus Posting", "Jumlah posting yang dihapus, contoh: 5"),
+    "jadwalpost": ("🗓 Jadwalkan", "Waktu lalu isi, contoh: 20:00 Selamat malam."),
+    "batalpost": ("✖️ Batal Jadwal", "Nomor jadwal, contoh: 1"),
+    "editpost": ("✏️ Edit Posting", "Nomor atau tautan posting, lalu teks baru."),
+    "polling": ("📊 Polling", "Pertanyaan | Pilihan 1 | Pilihan 2"),
+    "tandatangan": ("✍️ Tanda Tangan", "Teks penutup, atau off untuk mematikan."),
+    "sambutchannel": ("👋 Sapaan Channel", "on atau off"),
     "simpan": ("💾 Simpan Catatan", "Judul lalu isi, contoh: aturan Dilarang spam."),
     "lihat": ("🔍 Baca Catatan", "Judul catatan."),
     "hapuscatatan": ("❌ Hapus Catatan", "Judul catatan."),
