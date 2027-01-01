@@ -1,6 +1,45 @@
 """Sapaan member baru."""
+from datetime import datetime
+
+from telegram.error import TelegramError
+
+from app.config import TZ
 from app.database import grup
-from app.utils import esc, kartu, nama
+from app.utils import esc, kartu, nama, zona
+
+BULAN = ("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
+         "Agustus", "September", "Oktober", "November", "Desember")
+
+
+def teks_sambutan(user, judul_grup, g, jumlah=None):
+    now = datetime.now(TZ)
+    info = [f"👤 Nama: {nama(user)}"]
+    if user.username:
+        info.append(f"🔖 Username: @{esc(user.username)}")
+    info.append(f"📅 Bergabung: {now.day} {BULAN[now.month - 1]} {now.year}, {now:%H:%M} {zona()}")
+    if jumlah:
+        info.append(f"👥 Anggota ke-<b>{jumlah}</b>")
+
+    aturan = ["Menjaga sopan santun dan saling menghargai."]
+    if g.get("antilink"):
+        aturan.append("Tidak mengirim tautan.")
+    if g.get("antipromo"):
+        aturan.append("Tidak melakukan promosi atau penawaran.")
+    if g.get("antispam"):
+        aturan.append("Tidak mengirim pesan berulang (spam).")
+
+    bagian = [
+        f"Yth. {nama(user)},\nselamat datang di <b>{esc(judul_grup)}</b>. "
+        "Suatu kehormatan Anda bergabung bersama kami.",
+        "\n".join(info),
+        "<b>📋 Tata Tertib</b>\n" + "\n".join(f"{n}. {a}" for n, a in enumerate(aturan, 1)),
+    ]
+    if g.get("jadwal"):
+        a, b = g["jadwal"]
+        bagian.append(f"🕒 Jam operasional: <b>{a} - {b} {zona()}</b>")
+    bagian.append("Semoga betah dan memperoleh banyak manfaat. Terima kasih. 🙏")
+    return kartu("🎉 SELAMAT DATANG", *bagian)
+
 
 async def sambut(update, ctx):
     cm = update.chat_member
@@ -12,9 +51,11 @@ async def sambut(update, ctx):
 
     if anggota(lama) or not anggota(baru) or baru.user.is_bot:
         return
-    if grup(cm.chat.id)["sambut"]:
-        await cm.chat.send_message(kartu(
-            "👋 SELAMAT DATANG", f"Halo, {nama(baru.user)}.",
-            f"Selamat bergabung di <b>{esc(cm.chat.title)}</b>.",
-            "Demi kenyamanan bersama, mohon tidak mengirim tautan, promosi, maupun spam.",
-            "Semoga Anda betah."))
+    g = grup(cm.chat.id)
+    if not g["sambut"]:
+        return
+    try:
+        jumlah = await cm.chat.get_member_count()
+    except TelegramError:
+        jumlah = None
+    await cm.chat.send_message(teks_sambutan(baru.user, cm.chat.title, g, jumlah))

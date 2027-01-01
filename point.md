@@ -154,3 +154,11 @@
 - Bot memeriksa grup benar-benar terbuka; semua kegagalan dilaporkan di grup.
 - Bug lain diperbaiki: error pada hapus otomatis pesan pelanggar (`moderasi.py`).
 - Status: diuji dengan simulasi, belum diuji di grup Telegram asli. Penyebab pasti belum terkonfirmasi (belum ada log Termux).
+
+## Poin 25: Hapus semua dan teks sambutan
+
+- Permintaan: saat `/hapussemua`, grup jangan ikut terhapus; teks sapa member baru lebih profesional.
+- Kode bot tidak punya perintah menghapus grup. Dugaan: semua pesan habis sehingga grup tampak hilang dari daftar chat.
+- Kini laporan pembersihan dikirim sebagai pesan baru dan tidak dihapus; pesan awal grup (ID 1) dilewati.
+- Sambutan baru: nama, username, tanggal bergabung, urutan anggota, tata tertib sesuai fitur aktif, jam operasional.
+- Status: diuji dengan simulasi, belum diuji di grup asli.

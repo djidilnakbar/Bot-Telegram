@@ -125,7 +125,7 @@ async def hapus(update, ctx):
         ids = terakhir
     else:  # rentang berurutan, agar balasan bot di sela-selanya ikut bersih
         awal = terakhir[-1] if len(terakhir) == jumlah else msg.message_id - jumlah
-        ids = range(max(awal, 1), msg.message_id)
+        ids = range(max(awal, 2), msg.message_id)
     await _selesai(ctx, msg, list(ids), "🗑 PESAN DIHAPUS", f"Permintaan: <b>{jumlah}</b> pesan terakhir.")
 
 
@@ -216,12 +216,16 @@ async def klik_hapus(update, ctx):
             awal = min(min(catatan, default=akhir), akhir - MUNDUR_MIN)
             sematan = (await ctx.bot.get_chat(chat_id)).pinned_message
             lewati = {akhir, sematan.message_id if sematan else 0}
-            ids = [i for i in range(max(awal, 1), akhir) if i not in lewati]
+            ids = [i for i in range(max(awal, 2), akhir) if i not in lewati]
             terhapus, _ = await hapus_banyak(ctx.bot, chat_id, ids)
-            await q.edit_message_text(kartu(
+            # laporan dikirim sebagai pesan BARU dan dibiarkan, agar grup tidak pernah kosong
+            # (grup tanpa pesan bisa tampak hilang dari daftar chat)
+            await ctx.bot.send_message(chat_id, message_thread_id=tanya.message_thread_id
+                                       if tanya.is_topic_message else None, text=kartu(
                 "🧹 PEMBERSIHAN SELESAI",
-                "Pesan yang masih dapat dihapus (maksimal 48 jam) telah dibersihkan.",
-                f"Pesan anggota tercatat yang dihapus: <b>{terhapus}</b>"))
+                "Riwayat percakapan telah dibersihkan. Grup dan seluruh anggota tetap aman.",
+                f"Pesan anggota tercatat yang dihapus: <b>{terhapus}</b>",
+                "<i>Pesan berusia lebih dari 48 jam tidak dapat dihapus oleh bot.</i>"))
     except TelegramError as e:
         log.warning("Hapus semua gagal di %s: %s", chat_id, e.message)
         await q.edit_message_text(kartu("❌ GAGAL", esc(e.message)))
