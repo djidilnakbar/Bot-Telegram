@@ -7,7 +7,7 @@ from telegram.error import TelegramError
 
 from app.config import OWNERS, ROOT
 from app.database import grup
-from app.panduan import KATEGORI
+from app.panduan import KATEGORI, PANDUAN
 from app.utils import blok, esc, kartu, nama, owner
 
 AKSES = ("🔒 AKSES TERBATAS\n\nMohon maaf, tombol ini hanya dapat digunakan "
@@ -197,6 +197,9 @@ async def klik_perintah(update, ctx):
             return await q.answer("Fitur ini dijalankan di dalam grup. Kirim /menu di grup Anda.", show_alert=True)
         if cmd in KHUSUS_PRIBADI and chat.type != "private":
             return await q.answer("Fitur ini dijalankan lewat chat pribadi dengan bot.", show_alert=True)
+    if cmd in ISIAN and not arg and chat.type != "private":
+        # popup hanya terlihat oleh penekan tombol, sehingga grup tidak penuh pesan
+        return await q.answer(f"{ISIAN[cmd][0]}\n\nKetik perintah:\n{PANDUAN[cmd][1][0]}"[:200], show_alert=True)
     await q.answer()
     if cmd in ISIAN and not arg:
         topik = q.message.message_thread_id if q.message.is_topic_message else None
@@ -209,7 +212,8 @@ async def klik_perintah(update, ctx):
 async def terima_isian(update, ctx):
     """Proses isian yang diketik langsung sebagai balasan, tanpa perintah."""
     msg, user, chat = update.message, update.effective_user, update.effective_chat
-    if not msg or not msg.reply_to_message or not user or user.id not in OWNERS:
+    if not msg or not msg.reply_to_message or not user or user.id not in OWNERS \
+            or chat.type != "private":  # isian lewat balasan hanya di chat pribadi
         return
     tanya = msg.reply_to_message
     kunci = f"{chat.id}:{tanya.message_id}"

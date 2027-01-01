@@ -250,3 +250,17 @@
 - /pin dan /purge tidak diubah: tetap membalas pesan tujuan.
 - Status: belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 36: Apakah fitur hanya berfungsi lewat balasan? (1 Januari 2027)
+
+- Tidak. Perintah lama (mis. /jadwalpost 20:00 Selamat malam) dan tombol menu tetap berfungsi.
+- Isian tanpa perintah hanya diproses bila membalas pesan "balas pesan ini"; pesan biasa tidak memicu fitur isian.
+- Kalkulator "=" tetap seperti semula. Kode tidak diubah pada poin ini.
+
+## Poin 37: Balas pesan dinonaktifkan di grup (1 Januari 2027)
+
+- Permintaan: di grup jangan ada "balas pesan ini" karena terlihat member dan membuat penuh.
+- Di grup, tombol isian kini memunculkan popup (hanya terlihat owner) berisi contoh perintah; bot tidak mengirim pesan.
+- Pertanyaan lama di grup tidak diproses lagi. Chat pribadi tetap seperti semula.
+- Tombol langsung (status, buka/tutup, saklar) dan perintah ketik tidak berubah.
+- Status: diuji dengan simulasi, belum diuji di Telegram asli.
