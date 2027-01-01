@@ -96,14 +96,11 @@ async def tanyakan(chat, user, cmd, topik, sesi=None, ulang=None):
     simpan_isian()
 
 UTAMA = InlineKeyboardMarkup([
-    [Btn("👥 Pilih Grup", callback_data="x:grup")],
-    [Btn("🛡 Keamanan", callback_data="m:aman")],
-    [Btn("⏰ Grup", callback_data="m:grup")],
-    [Btn("🔨 Moderasi", callback_data="m:mod")],
-    [Btn("🧰 Alat", callback_data="m:alat")],
-    [Btn("🗑 Hapus Pesan", callback_data="m:bersih")],
-    [Btn("📢 Channel", callback_data="m:channel")],
+    [Btn("🛡 Keamanan", callback_data="m:aman"), Btn("⏰ Grup", callback_data="m:grup")],
+    [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
+    [Btn("🗑 Hapus Pesan", callback_data="m:bersih"), Btn("📢 Channel", callback_data="m:channel")],
     [Btn("📋 Semua Menu", callback_data="m:semua")],
+    [Btn("👥 Pilih Grup", callback_data="x:grup")],
 ])
 
 
@@ -127,7 +124,7 @@ def tombol(kunci, chat):
         satu.append(Btn(label, callback_data=f"x:{cmd}"))
         if cmd == "jadwal":
             satu.append(Btn("🚫 Matikan Jadwal", callback_data="x:jadwal:off"))
-    baris += [[t] for t in satu]  # satu tombol per baris agar nama tidak terpotong
+    baris += [satu[i:i + 2] for i in range(0, len(satu), 2)]
     baris.append([Btn("⬅️ Beranda", callback_data="m:beranda")])
     return InlineKeyboardMarkup(baris)
 

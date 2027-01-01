@@ -318,3 +318,11 @@
 - Batas: tidak bisa 100%. Tulisan di dalam gambar/video/suara dan istilah baru tidak terbaca; tambahkan istilah lewat /tambahkata.
 - File baru: app/samaran.py. Diubah: moderasi.py. Status: diuji dengan contoh, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 44: Susunan tombol kembali seperti semula (1 Januari 2027)
+
+- Permintaan: kategori dibuat sama persis seperti sebelumnya.
+- Menu utama dan kategori kembali dua kolom (membatalkan Poin 39 dan 40); sebagian nama panjang bisa terpotong lagi di layar sempit.
+- Tombol "Pilih Grup" (baris paling bawah menu utama) dan "Anti Culik" tetap ada.
+- Diubah: app/handlers/menu.py. Status: belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
