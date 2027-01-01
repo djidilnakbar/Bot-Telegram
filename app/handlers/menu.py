@@ -9,7 +9,6 @@ from app import jarak
 from app.handlers import channel as kanal
 from app.config import OWNERS, ROOT
 from app.database import grup, save
-from app.handlers.tautan import PANDUAN_BALAS
 from app.panduan import KATEGORI, PANDUAN
 from app.utils import blok, esc, kartu, nama, owner
 
@@ -30,6 +29,7 @@ SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
           "antispam": "Anti Spam", "sambut": "Sambutan"}
 # tombol yang meminta isian: (label, petunjuk)
 ISIAN = {
+    "balas": ("↩️ Balas via Tautan", "Tempel tautan pesan (Salin Tautan). Isi balasan boleh langsung ditulis setelahnya."),
     "tambahkata": ("➕ Tambah Kata", "Kata yang akan dilarang."),
     "hapuskata": ("➖ Hapus Kata", "Kata yang akan dikeluarkan dari daftar."),
     "jadwal": ("⏰ Atur Jadwal", "Jam buka dan tutup, contoh: 07:00 - 23:00"),
@@ -63,7 +63,7 @@ ISIAN = {
 BALASAN = {"pin": "📌 Sematkan", "purge": "🧹 Bersihkan"}
 KHUSUS_GRUP = ("tambahkata", "hapuskata", "jadwal", "pengumuman", "hapus", "hapususer",
                "ban", "unban", "kick", "mute", "unmute", "resetwarn")
-KHUSUS_PRIBADI = ("tambahchannel", "post", "postpin", "hapuspost", "jadwalpost", "batalpost",
+KHUSUS_PRIBADI = ("balas", "tambahchannel", "post", "postpin", "hapuspost", "jadwalpost", "batalpost",
                   "editpost", "polling", "tandatangan", "sambutchannel")
 SALIN = ("post", "postpin")  # isian disalin utuh, termasuk media dan format
 CONTOH = {"jadwalpost": "20:00 Selamat malam", "jadwal": "07:00 - 23:00"}  # teks bayangan kolom ketik
@@ -102,7 +102,8 @@ UTAMA = InlineKeyboardMarkup([
     [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
     [Btn("🗑 Hapus Pesan", callback_data="m:bersih"), Btn("📢 Channel", callback_data="m:channel")],
     [Btn("📋 Semua Menu", callback_data="m:semua")],
-    [Btn("👥 Pilih Grup", callback_data="x:grup"), Btn("↩️ Balas Pesan", callback_data="m:balas")],
+    [Btn("↩️ Balas via Tautan", callback_data="m:balas")],
+    [Btn("👥 Pilih Grup", callback_data="x:grup")],
 ])
 # di grup: tanpa Channel dan Pilih Grup, karena perintah otomatis berlaku untuk grup itu
 UTAMA_GRUP = InlineKeyboardMarkup([
@@ -117,8 +118,6 @@ def beranda(chat):
 
 
 def tombol(kunci, chat):
-    if kunci == "balas":
-        return InlineKeyboardMarkup([[Btn("⬅️ Beranda", callback_data="m:beranda")]])
     if kunci not in KATEGORI:
         return beranda(chat)
     satu, baris = [], []
@@ -154,14 +153,10 @@ def halaman(kunci, chat):
         judul, daftar = KATEGORI[kunci]
         return kartu(judul, *map(blok, daftar),
                      "<i>Tekan tombol di bawah untuk menjalankan perintah.</i>")
-    if kunci == "balas":
-        return kartu("↩️ BALAS LEWAT TAUTAN", *PANDUAN_BALAS)
     if kunci == "semua":
         bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"/{c}" for c in daftar)
                   for kat, (judul, daftar) in KATEGORI.items()
-                  if kat != "channel" or chat.type == "private"]
-        if chat.type == "private":
-            bagian.append("<b>【 ↩️ BALAS PESAN 】</b>\n/balas")
+                  if kat not in ("channel", "balas") or chat.type == "private"]
         return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)
     return kartu("🤖 PUSAT KENDALI GRUP", "Selamat datang di layanan moderasi grup.",
                  "Silakan pilih kategori di bawah ini.")

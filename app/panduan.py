@@ -6,10 +6,12 @@ KATEGORI = {
     "bersih": ("🗑 HAPUS PESAN", ["hapus", "purge", "hapususer", "hapussemua"]),
     "mod": ("🔨 MODERASI", ["ban", "unban", "kick", "mute", "unmute", "resetwarn"]),
     "channel": ("📢 CHANNEL (chat pribadi)", ["channel", "tambahchannel", "lepaschannel", "post", "postpin", "unpinchannel", "hapuspost", "hapussemuapost", "jadwalpost", "antrian", "batalpost", "editpost", "polling", "tandatangan", "infochannel", "sambutchannel"]),
+    "balas": ("↩️ BALAS VIA TAUTAN (chat pribadi)", ["balas"]),
     "alat": ("🧰 ALAT", ["simpan", "catatan", "lihat", "hapuscatatan", "hitung"]),
 }
 
 PANDUAN = {
+    "balas": ("Membalas pesan grup/channel memakai Salin Tautan. Tautan juga dapat langsung ditempel tanpa perintah.", ["/balas https://t.me/namagrup/15 Terima kasih.", "/balas https://t.me/c/1234567890/15", "https://t.me/namagrup/15"]),
     "channel": ("Menampilkan dan memilih channel aktif.", ["/channel"]),
     "tambahchannel": ("Mendaftarkan channel.", ["/tambahchannel @namachannel"]),
     "lepaschannel": ("Melepas channel aktif.", ["/lepaschannel"]),

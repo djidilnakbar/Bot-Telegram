@@ -62,14 +62,6 @@ Jangan pernah mengunggah file `.env`.
 
 `make install`, `make run`, `make update`
 
-## Balas Pesan lewat Tautan (chat pribadi)
-
-1. Di grup atau channel, tekan pesan lalu pilih **Salin Tautan**.
-2. Tempel tautan di chat pribadi bot.
-3. Balas pertanyaan bot dengan teks atau media.
-
-Cara cepat: `https://t.me/namagrup/123 Terima kasih.` atau `/balas tautan teks`.
-
 ## Channel
 
 1. Jadikan bot admin channel (kirim, edit, dan hapus pesan).
@@ -87,3 +79,11 @@ Fitur moderasi anggota berlaku di grup, termasuk grup diskusi yang tertaut denga
 - Tombol tautan: tambahkan baris `tombol: Label - https://alamat` pada isi posting.
 
 Jadwal yang terlewat lebih dari 1 jam (bot mati) tidak dikirim dan dilaporkan ke owner.
+
+## ↩️ Balas Pesan lewat Salin Tautan (chat pribadi)
+
+1. Di grup/channel, tekan pesan lalu pilih **Salin Tautan**.
+2. Tempel di chat pribadi bot. Bot meminta isi balasan; balas pertanyaan itu dengan teks atau media.
+3. Cara cepat: `tautan isi balasan`, atau foto/video dengan keterangan diawali tautan.
+
+Bot harus anggota grup tersebut (untuk channel: admin dan terdaftar lewat `/tambahchannel`). Grup biasa tanpa fitur "Salin Tautan" tidak dapat dipakai. Satu balasan memuat satu media.

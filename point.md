@@ -376,30 +376,16 @@
 - Status: diuji simulasi, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
 
-## Poin 50: Balas pesan lewat "Salin Tautan" (1 Januari 2027)
+## Poin 50: Balas pesan lewat Salin Tautan (1 Januari 2027)
 
-- Permintaan: bisa membalas pesan dengan menggunakan salin tautan, hanya di chat pribadi, sangat profesional.
-- Cara pakai: salin tautan pesan di grup/channel -> tempel di chat pribadi bot -> balas pertanyaan bot dengan teks atau media.
-- Cara cepat: `tautan teks balasan` dalam satu pesan, atau `/balas tautan teks`.
-- Setelah terkirim ada tombol: Lihat Balasan, Balas Lagi, Hapus Balasan. Tombol "Balas Pesan" ada di menu utama chat pribadi.
-- Khusus owner. Di grup, /balas hanya memberi tahu bahwa fitur ini untuk chat pribadi.
-- Syarat: bot ada di grup tujuan; di channel bot harus admin.
-- Batas: album belum didukung (satu media per balasan); pesan yang sudah dihapus tidak bisa dibalas.
-- File baru: app/handlers/tautan.py. Diubah: main.py, menu.py, README.md, .gitignore.
-- Status: diuji simulasi dengan tiruan pustaka Telegram, belum di Telegram asli.
+- Permintaan: bisa membalas pesan memakai "Salin Tautan", hanya di chat pribadi, sangat profesional, tanpa menghapus kode.
+- Cara 1: tempel tautan -> bot bertanya -> balas pertanyaan dengan teks atau media.
+- Cara 2: `tautan isi balasan`, atau foto/video dengan keterangan diawali tautan (langsung terkirim).
+- Cara 3: `/balas tautan`, atau menu "Balas via Tautan".
+- Mendukung grup publik/privat, topik forum, posting channel, dan komentar channel. Format teks dipertahankan.
+- Tanda tangan channel ikut ditambahkan pada balasan di channel.
+- Syarat: owner saja; bot anggota grup; channel harus terdaftar. Pesan diteruskan (forward) tidak diproses.
+- Batas: satu media per balasan (album tidak utuh); grup tanpa opsi Salin Tautan tidak bisa.
+- File baru: app/handlers/balas.py. Diubah: main.py, menu.py, panduan.py, README.md, .gitignore.
+- Status: diuji dengan simulasi (21 pemeriksaan lulus), belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
-
-## Poin 51: Error InvalidToken di Termux (1 Januari 2027)
-
-- Error: `telegram.error.InvalidToken: The token isi_token_dari_botfather was rejected by the server`.
-- Penyebab: file `.env` di `~/Bot-Telegram` masih berisi contoh, token asli belum diisi.
-- Solusi: `cd ~/Bot-Telegram && nano .env`, isi BOT_TOKEN dari @BotFather dan OWNER_IDS dengan ID asli, simpan (CTRL+O, Enter, CTRL+X), lalu `make run`.
-- Status: menunggu hasil dari pengguna. Kode tidak diubah.
-
-## Poin 52: .env tetap berisi token (1 Januari 2027)
-
-- Permintaan: token sudah terisi dan .env jangan dihapus, sangat profesional.
-- .env di ZIP sudah berisi token dan ID owner; tidak dihapus. Token tidak ditulis di point.md dan tidak dimasukkan ke .env.example (agar tidak ikut ke GitHub).
-- Salin ke Termux: `unzip -p ~/storage/downloads/bot-telegram-grup.zip bot-telegram-grup/.env > ~/env.baru && mv ~/env.baru ~/Bot-Telegram/.env`, lalu `make run`.
-- Update otomatis tidak menghapus .env (terdaftar di .gitignore).
-- Status: menunggu hasil dari pengguna.
