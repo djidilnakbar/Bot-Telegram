@@ -80,6 +80,18 @@ Fitur moderasi anggota berlaku di grup, termasuk grup diskusi yang tertaut denga
 
 Jadwal yang terlewat lebih dari 1 jam (bot mati) tidak dikirim dan dilaporkan ke owner.
 
+## 🚪 Blokir Saat Keluar
+
+Menu **Blokir Saat Keluar** atau `/terblokir`. Bawaan nonaktif.
+
+- Grup: `/blokirkeluar on|off`. Channel (chat pribadi): `/blokirchannel on|off`.
+- Hanya yang keluar sendiri; admin, owner, dan bot dikecualikan.
+- Bot harus admin dengan izin memblokir anggota. Grup harus supergroup.
+- Setiap pemblokiran dilaporkan ke owner (kirim `/start` ke bot), lengkap dengan tombol buka blokir.
+- Notifikasi di grup/channel terhapus otomatis setelah 10 detik (bisa on/off).
+- Chat pribadi: pilih dulu grup atau channelnya. Di grup: `/menu` langsung untuk grup itu. Di channel: kirim `/menu` (panel perlindungan; tombol hanya untuk owner).
+- Yang sudah keluar sebelum fitur dinyalakan tidak ikut diblokir.
+
 ## 👥 Grup belum muncul di daftar
 
 Di chat pribadi kirim `/grup` → **Daftarkan lewat Tautan**, lalu tempel tautan salah satu pesan grup.

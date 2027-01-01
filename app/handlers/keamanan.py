@@ -2,6 +2,7 @@
 from telegram.error import TelegramError
 
 from app.database import grup, save
+from app.handlers import blokir
 from app.utils import zona, bantuan, balas, esc, owner, tandai_gagal
 
 NAMA = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
@@ -45,7 +46,8 @@ async def status(update, ctx):
         f"{'🔓' if terbuka else '🔒'} Kondisi: <b>{'Terbuka' if terbuka else 'Tertutup'}</b>",
         "<b>🛡 PERLINDUNGAN</b>\n<blockquote>"
         f"{titik(g['antilink'])} Anti Tautan\n{titik(g['antipromo'])} Anti Promosi\n"
-        f"{titik(g['antispam'])} Anti Spam</blockquote>\n"
+        f"{titik(g['antispam'])} Anti Spam\n"
+        f"{titik(blokir.aktif(chat.id))} Blokir Saat Keluar</blockquote>\n"
         "<b>⚙️ LAYANAN</b>\n<blockquote>"
         f"{titik(g['sambut'])} Sambutan Anggota\n{jadwal}</blockquote>",
         "<i>🟢 Aktif   🔴 Nonaktif</i>")

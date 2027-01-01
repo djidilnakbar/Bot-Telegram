@@ -414,3 +414,69 @@
 - Diubah: app/jarak.py, app/handlers/grup.py, app/handlers/menu.py, app/handlers/balas.py, app/panduan.py, main.py, README.md.
 - Status: diuji simulasi, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 54: Blokir otomatis saat member keluar (2 Januari 2027)
+
+- Permintaan: member yang keluar dari channel atau grup langsung diblokir agar tidak bisa masuk lagi, ada on/off, sangat profesional.
+- Menu baru "Blokir Saat Keluar": tombol on/off grup dan channel, daftar terblokir, buka blokir.
+- Perintah: /blokirkeluar on|off, /blokirchannel on|off, /terblokir.
+- Bawaan nonaktif. Admin, owner, bot, dan member yang dikeluarkan admin tidak ikut diproses.
+- Owner mendapat laporan tiap pemblokiran beserta tombol Buka Blokir.
+- Syarat: bot admin dengan izin blokir anggota; grup harus supergroup. Yang sudah keluar sebelumnya tidak terkena.
+- File baru: app/handlers/blokir.py (data: blokir.json). Diubah: main.py, menu.py, panduan.py, keamanan.py, README.md, .gitignore.
+- Status: diuji dengan tiruan library Telegram (21 pemeriksaan lulus), belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 55: Notifikasi blokir dan menu per grup/channel (2 Januari 2027)
+
+- Permintaan: notifikasi seperti di foto, sangat profesional; di grup/channel menu otomatis sesuai tempatnya; di chat pribadi wajib pilih grup atau channel.
+- Notifikasi "[Notification] | @bot, Terdeteksi seseorang keluar ... telah berhasil diblokir" dikirim ke grup/channel, terhapus dalam 10 detik, bisa on/off.
+- Chat pribadi: menu Blokir Saat Keluar selalu menampilkan daftar grup dan channel untuk dipilih. Channel tidak lagi terpilih otomatis walau cuma satu.
+- Grup: /menu langsung untuk grup itu. Channel: kirim /menu, panel khusus owner, hilang setelah 2 menit.
+- Daftar terblokir dari grup/channel dikirim ke chat pribadi owner.
+- Posting dan fitur channel lain tetap lewat chat pribadi.
+- Diubah: blokir.py, channel.py, main.py, README.md.
+- Status: diuji dengan tiruan library Telegram, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 56: Teks notifikasi blokir lebih profesional (2 Januari 2027)
+
+- Permintaan: teks notifikasi keluar grup/channel dibuat sangat profesional.
+- Judul "NOTIFIKASI KEAMANAN | @bot", berisi nama, username, waktu WIB, status, dan penjelasan resmi. Kata menyesuaikan grup (anggota) atau channel (pelanggan).
+- Tetap terhapus dalam 10 detik. ID akun tidak ditampilkan di grup/channel.
+- Diubah: app/handlers/blokir.py.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 57: Pelanggaran langsung dihapus (2 Januari 2027)
+
+- Permintaan (dengan screenshot): kalimat "akan dihapus dalam 5 detik" dibuang; spam, promosi, dan link langsung dihapus lalu diberi peringatan.
+- Menggantikan jeda 5 detik di Poin 13. Pesan dihapus dulu, lalu peringatan dikirim. Kotak kutipan tersensor tetap ada.
+- Hukuman tidak berubah (3 peringatan = bisu 60 menit; spam = bisu 10 menit).
+- Diubah: app/handlers/moderasi.py, app/config.py.
+- Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 58: Tombol menu dirapikan (2 Januari 2027)
+
+- Permintaan (dengan screenshot): semua kategori dibuat sangat rapi dan profesional.
+- Menu utama dua kolom. Chat pribadi 5 baris seimbang; grup 3 baris berpasangan + "Semua Menu".
+- Label dipersingkat: "Anti Keluar" (dulu Blokir Saat Keluar), "Balas Tautan".
+- Tombol tiap kategori dipasangkan sejenis (Buka/Tutup, Blokir/Buka Blokir, dll). Panel Anti Keluar juga dua kolom.
+- Perlu kirim /menu lagi; pesan menu lama tidak berubah sendiri.
+- Diubah: app/handlers/menu.py, app/handlers/blokir.py.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 59: Foto preview menu (2 Januari 2027)
+
+- Permintaan: foto preview menu.
+- Dibuat preview-menu.png dari susunan tombol di kode (ilustrasi, tanpa emoji; bukan screenshot Telegram).
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 60: Emoji tiap menu (2 Januari 2027)
+
+- Permintaan: tiap kategori diberi emoji, sangat profesional.
+- Setiap perintah punya ikon di halaman kategori, Semua Menu, dan tombol on/off. Ikon ganda dibedakan (Lepas Semua, Antrian).
+- Perbaikan bug lama: panduan /tambahgrup salah tempat di KATEGORI (dipindah ke PANDUAN).
+- Diubah: panduan.py, utils.py, menu.py, blokir.py.
+- Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

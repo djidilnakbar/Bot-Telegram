@@ -9,7 +9,7 @@ from app import jarak
 from app.handlers import channel as kanal
 from app.config import OWNERS, ROOT
 from app.database import grup, save
-from app.panduan import KATEGORI, PANDUAN
+from app.panduan import IKON, KATEGORI, PANDUAN
 from app.utils import blok, esc, kartu, nama, owner
 
 AKSES = ("🔒 AKSES TERBATAS\n\nMohon maaf, tombol ini hanya dapat digunakan "
@@ -19,11 +19,11 @@ AKSES = ("🔒 AKSES TERBATAS\n\nMohon maaf, tombol ini hanya dapat digunakan "
 LANGSUNG = {
     "daftarkata": "🚫 Daftar Kata", "status": "📊 Status Grup",
     "buka": "🔓 Buka Grup", "tutup": "🔒 Tutup Grup",
-    "unpin": "📍 Lepas Sematan", "unpinall": "🧹 Lepas Semua",
+    "unpin": "📍 Lepas Sematan", "unpinall": "🧷 Lepas Semua",
     "hapussemua": "🗑 Hapus Semua", "channel": "📢 Pilih Channel",
     "lepaschannel": "➖ Lepas Channel", "unpinchannel": "📍 Lepas Sematan",
     "hapussemuapost": "🗑 Hapus Semua", "catatan": "🗒 Daftar Catatan",
-    "antrian": "🗓 Antrian", "infochannel": "📈 Info Channel",
+    "antrian": "📑 Antrian", "infochannel": "📈 Info Channel",
 }
 SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
           "antispam": "Anti Spam", "sambut": "Sambutan"}
@@ -98,20 +98,41 @@ async def tanyakan(chat, user, cmd, topik, sesi=None, ulang=None):
     antre[f"{chat.id}:{tanya.message_id}"] = [user.id, cmd, sesi or f"{chat.id}:{tanya.message_id}"]
     simpan_isian()
 
-UTAMA = InlineKeyboardMarkup([
-    [Btn("🛡 Keamanan", callback_data="m:aman"), Btn("⏰ Grup", callback_data="m:grup")],
-    [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
-    [Btn("🗑 Hapus Pesan", callback_data="m:bersih"), Btn("📢 Channel", callback_data="m:channel")],
-    [Btn("📋 Semua Menu", callback_data="m:semua")],
-    [Btn("↩️ Balas via Tautan", callback_data="m:balas")],
-    [Btn("👥 Pilih Grup", callback_data="x:grup")],
-])
-# di grup: tanpa Channel dan Pilih Grup, karena perintah otomatis berlaku untuk grup itu
-UTAMA_GRUP = InlineKeyboardMarkup([
-    *UTAMA.inline_keyboard[:2],
-    [UTAMA.inline_keyboard[2][0]],
-    UTAMA.inline_keyboard[3],
-])
+def _baris(*pasangan):
+    return InlineKeyboardMarkup([[Btn(t, callback_data=d) for t, d in baris] for baris in pasangan])
+
+
+AMAN, GRUP = ("🛡 Keamanan", "m:aman"), ("⏰ Grup", "m:grup")
+MODERASI, ALAT = ("🔨 Moderasi", "m:mod"), ("🧰 Alat", "m:alat")
+BERSIH, KELUAR = ("🗑 Hapus Pesan", "m:bersih"), ("🚪 Anti Keluar", "b:panel")
+SEMUA = ("📋 Semua Menu", "m:semua")
+
+UTAMA = _baris(
+    [AMAN, GRUP],
+    [MODERASI, ALAT],
+    [BERSIH, KELUAR],
+    [("📢 Channel", "m:channel"), ("↩️ Balas Tautan", "m:balas")],
+    [("👥 Pilih Grup", "x:grup"), SEMUA],
+)
+# di grup: tanpa fitur chat pribadi, karena perintah otomatis berlaku untuk grup itu
+UTAMA_GRUP = _baris(
+    [AMAN, GRUP],
+    [MODERASI, ALAT],
+    [BERSIH, KELUAR],
+    [SEMUA],
+)
+
+# susunan tombol tiap kategori: satu tuple = satu baris, berisi pasangan yang sejenis
+SUSUNAN = {
+    "aman": [("antilink", "antipromo"), ("antispam", "status"), ("tambahkata", "hapuskata"), ("daftarkata",)],
+    "grup": [("buka", "tutup"), ("jadwal", "jadwal:off"), ("sambut", "pengumuman"), ("pin", "unpin"), ("unpinall",)],
+    "mod": [("ban", "unban"), ("mute", "unmute"), ("kick", "resetwarn")],
+    "bersih": [("hapus", "hapususer"), ("purge", "hapussemua")],
+    "alat": [("simpan", "lihat"), ("catatan", "hapuscatatan"), ("hitung",)],
+    "channel": [("channel", "tambahchannel"), ("infochannel", "lepaschannel"), ("post", "postpin"),
+                ("jadwalpost", "antrian"), ("editpost", "batalpost"), ("polling", "tandatangan"),
+                ("sambutchannel", "unpinchannel"), ("hapuspost", "hapussemuapost")],
+}
 
 
 def beranda(chat):
@@ -121,30 +142,33 @@ def beranda(chat):
 def tombol(kunci, chat):
     if kunci not in KATEGORI:
         return beranda(chat)
-    satu, baris = [], []
+    satu = {}
     for cmd in KATEGORI[kunci][1]:
         if cmd in SAKLAR:
             # satu tombol: hijau = aktif, merah = nonaktif; ditekan untuk membalik
             gid = jarak.aktif(chat.id) if chat.type == "private" else chat.id
             if gid:
                 aktif = grup(gid)[cmd]
-                satu.append(Btn(f"{'🟢' if aktif else '🔴'} {SAKLAR[cmd]}",
+                satu[cmd] = (Btn(f"{'🟢' if aktif else '🔴'} {IKON[cmd]} {SAKLAR[cmd]}",
                                 callback_data=f"x:{cmd}:{'off' if aktif else 'on'}"))
             else:
-                satu.append(Btn(f"⚪ {SAKLAR[cmd]}", callback_data=f"x:{cmd}"))
+                satu[cmd] = Btn(f"⚪ {IKON[cmd]} {SAKLAR[cmd]}", callback_data=f"x:{cmd}")
             continue
         if cmd == "sambutchannel" and chat.type == "private":
             cid = kanal.aktif(chat.id)
             if cid:
                 nyala = str(cid) not in kanal.data.get("sapa_mati", [])
-                satu.append(Btn(f"{'🟢' if nyala else '🔴'} Sapaan Channel",
+                satu[cmd] = (Btn(f"{'🟢' if nyala else '🔴'} 👋 Sapaan Channel",
                                 callback_data=f"x:{cmd}:{'off' if nyala else 'on'}"))
                 continue
         label = LANGSUNG.get(cmd) or BALASAN.get(cmd) or ISIAN[cmd][0]
-        satu.append(Btn(label, callback_data=f"x:{cmd}"))
+        satu[cmd] = Btn(label, callback_data=f"x:{cmd}")
         if cmd == "jadwal":
-            satu.append(Btn("🚫 Matikan Jadwal", callback_data="x:jadwal:off"))
-    baris += [satu[i:i + 2] for i in range(0, len(satu), 2)]
+            satu["jadwal:off"] = Btn("🚫 Matikan Jadwal", callback_data="x:jadwal:off")
+    baris = [[satu.pop(c) for c in pasangan if c in satu] for pasangan in SUSUNAN.get(kunci, [])]
+    baris = [b for b in baris if b]
+    sisa = list(satu.values())  # perintah baru yang belum disusun tetap tampil
+    baris += [sisa[i:i + 2] for i in range(0, len(sisa), 2)]
     baris.append([Btn("⬅️ Beranda", callback_data="m:beranda")])
     return InlineKeyboardMarkup(baris)
 
@@ -155,7 +179,7 @@ def halaman(kunci, chat):
         return kartu(judul, *map(blok, daftar),
                      "<i>Tekan tombol di bawah untuk menjalankan perintah.</i>")
     if kunci == "semua":
-        bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"/{c}" for c in daftar)
+        bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"{IKON.get(c, '▪️')} /{c}" for c in daftar)
                   for kat, (judul, daftar) in KATEGORI.items()
                   if kat not in ("channel", "balas") or chat.type == "private"]
         return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)

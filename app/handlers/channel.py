@@ -36,9 +36,7 @@ def daftarkan(chat, uid):
 
 def aktif(uid):
     cid = data["aktif"].get(str(uid))
-    if str(cid) in data["channel"]:
-        return cid
-    return int(next(iter(data["channel"]))) if len(data["channel"]) == 1 else None
+    return cid if str(cid) in data["channel"] else None  # hanya pilihan owner sendiri
 
 
 def judul(cid):

@@ -10,7 +10,7 @@ from telegram.error import TelegramError
 
 from app import riwayat
 from app.config import (DUP_MAX, DUP_SEC, FLOOD_MAX, FLOOD_MUTE_MIN, FLOOD_SEC, MAX_WARN,
-                        OWNERS, TZ, WARN_MUTE_MIN, JEDA_HAPUS, log)
+                        OWNERS, TZ, WARN_MUTE_MIN, log)
 from app.database import grup, save
 from app.samaran import cari_kata, link_samar, nomor_samar, varian
 from app.handlers.kalkulator import jawab_hitung
@@ -114,10 +114,16 @@ def kutipan(msg, g):
 
 
 async def tegur(ctx, msg, ids, judul, *baris):
-    """Jadwalkan penghapusan, lalu balas pesan pelanggar."""
-    ctx.job_queue.run_once(hapus_pesan, JEDA_HAPUS, data=(msg.chat_id, ids))
-    isi = kartu(judul, *baris, f"<i>Pesan tersebut akan dihapus dalam {JEDA_HAPUS} detik.</i>")
-    await msg.reply_text(kutipan(msg, grup(msg.chat_id)) + "\n" + isi)
+    """Hapus pelanggaran saat itu juga, lalu kirim peringatan."""
+    try:
+        await ctx.bot.delete_messages(msg.chat_id, ids)
+        riwayat.buang(msg.chat_id, ids)
+    except TelegramError as e:  # peringatan tetap dikirim
+        log.warning("Gagal menghapus di %s: %s", msg.chat_id, e.message)
+    # dikirim sebagai pesan baru, karena pesan pelanggar sudah tidak ada untuk dibalas
+    await ctx.bot.send_message(
+        msg.chat_id, kutipan(msg, grup(msg.chat_id)) + "\n" + kartu(judul, *baris),
+        message_thread_id=msg.message_thread_id if msg.is_topic_message else None)
 
 
 async def moderasi(update, ctx):

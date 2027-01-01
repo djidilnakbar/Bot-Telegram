@@ -10,7 +10,7 @@ from telegram.ext import ContextTypes
 from app import jarak
 from app.antiganda import baru_saja, catat
 from app.config import OWNERS, TZ, log
-from app.panduan import PANDUAN
+from app.panduan import IKON, PANDUAN
 
 def esc(x):
     return html.escape(str(x))
@@ -115,7 +115,7 @@ def blok(cmd):
     """Satu blok panduan. Contoh di dalam <code> bisa disalin dengan sekali ketuk."""
     ket, contoh = PANDUAN[cmd]
     baris = "\n".join(f"<code>{esc(c)}</code>" for c in contoh)
-    return f"▪️ <b>/{cmd}</b>\n{esc(ket)}\n{baris}"
+    return f"{IKON.get(cmd, '▪️')} <b>/{cmd}</b>\n{esc(ket)}\n{baris}"
 
 
 async def bantuan(update, cmd):

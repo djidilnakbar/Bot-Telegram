@@ -11,6 +11,7 @@ from app.jarak import klik_grup
 from app.config import TOKEN, log
 from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
                                 rekam_pesan, simpan_riwayat)
+from app.handlers.blokir import keluar, klik_blokir, menu_channel, blokirkeluar, blokirchannel, terblokir
 from app.handlers.balas import (balas_tautan, pesan_tautan, terima_balasan,
                                 SARING_TAUTAN, SARING_ISI)
 from app.handlers.catatan import simpan, catatan, lihat, hapuscatatan
@@ -60,6 +61,7 @@ def main():
         "batalpost": batalpost, "editpost": editpost, "polling": polling,
         "infochannel": infochannel, "sambutchannel": sambutchannel,
         "balas": balas_tautan,
+        "blokirkeluar": blokirkeluar, "blokirchannel": blokirchannel, "terblokir": terblokir,
     }
     # daftar fungsi per perintah, dipakai juga oleh tombol menu
     app.bot_data["perintah"] = {c: f for k, f in perintah.items()
@@ -74,6 +76,11 @@ def main():
     app.add_handler(CallbackQueryHandler(sekali(klik_buka), pattern=r"^j:buka$"))
     app.add_handler(CallbackQueryHandler(sekali(klik_channel), pattern=r"^c:"))
     app.add_handler(CallbackQueryHandler(sekali(klik_grup), pattern=r"^g:"))
+    app.add_handler(CallbackQueryHandler(sekali(klik_blokir), pattern=r"^b:"))
+    app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST
+                                   & filters.Regex(r"^/(menu|terblokir)(@\w+)?$"), menu_channel))
+    # grup 4: terpisah dari sambutan; tidak menahan pembaruan lain saat Telegram minta jeda
+    app.add_handler(ChatMemberHandler(keluar, ChatMemberHandler.CHAT_MEMBER, block=False), group=4)
     app.add_handler(ChatMemberHandler(status_bot, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(ChatMemberHandler(sambut, ChatMemberHandler.CHAT_MEMBER))
     # balas lewat Salin Tautan (khusus chat pribadi); harus sebelum kalkulator
