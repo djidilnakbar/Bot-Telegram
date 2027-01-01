@@ -16,8 +16,8 @@ except (OSError, ValueError):
 simpanan.setdefault("grup", {})   # id grup -> nama
 simpanan.setdefault("aktif", {})  # id owner -> id grup
 
-HANYA_DI_GRUP = ("pin", "unpin", "unpinall", "hapus", "purge", "hapususer", "hapussemua",
-                 "ban", "unban", "kick", "mute", "unmute", "resetwarn")
+HANYA_DI_GRUP = ("pin", "purge", "hapussemua")  # butuh pesan atau konfirmasi di grup
+BUTUH_POSISI = ("hapus", "hapususer")           # butuh nomor pesan terakhir di grup
 PAKAI_BALASAN = ("pengumuman", "simpan")        # pesan yang dibalas hanya sumber teks
 
 
@@ -63,6 +63,9 @@ async def alihkan(update, ctx, cmd, cid):
         msg = Pesan(msg)
     if cmd not in PAKAI_BALASAN:
         msg.reply_to_message = None  # pesan pribadi tidak boleh dianggap pesan grup
+    if cmd in BUTUH_POSISI:
+        tanda = await ctx.bot.send_message(cid, "⏳", disable_notification=True)
+        msg.message_id, msg.chat_id, msg.chat = tanda.message_id, cid, grup
     return SimpleNamespace(effective_message=msg, effective_user=update.effective_user,
                            effective_chat=grup, callback_query=None)
 

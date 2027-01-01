@@ -96,33 +96,20 @@ async def tanyakan(chat, user, cmd, topik, sesi=None, ulang=None):
     antre[f"{chat.id}:{tanya.message_id}"] = [user.id, cmd, sesi or f"{chat.id}:{tanya.message_id}"]
     simpan_isian()
 
-# tindakan di grup; selain ini adalah pengaturan di chat pribadi
-DI_GRUP = jarak.HANYA_DI_GRUP
-NAMA_KATEGORI = {"aman": "🛡 Keamanan", "grup": "⏰ Grup", "mod": "🔨 Moderasi",
-                 "alat": "🧰 Alat", "bersih": "🗑 Hapus Pesan", "channel": "📢 Channel"}
-
-
-def isi(kunci, chat):
-    """Perintah pada satu kategori yang ditampilkan di jenis chat ini."""
-    pribadi = chat.type == "private"
-    return [c for c in KATEGORI[kunci][1] if (c in DI_GRUP) != pribadi]
-
-
-def utama(chat):
-    satu = [Btn("📌 Sematan" if k == "grup" and chat.type != "private" else label,
-                callback_data=f"m:{k}") for k, label in NAMA_KATEGORI.items() if isi(k, chat)]
-    baris = [satu[i:i + 2] for i in range(0, len(satu), 2)]
-    baris.append([Btn("📋 Semua Menu", callback_data="m:semua")])
-    if chat.type == "private":
-        baris.append([Btn("👥 Pilih Grup", callback_data="x:grup")])
-    return InlineKeyboardMarkup(baris)
+UTAMA = InlineKeyboardMarkup([
+    [Btn("🛡 Keamanan", callback_data="m:aman"), Btn("⏰ Grup", callback_data="m:grup")],
+    [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
+    [Btn("🗑 Hapus Pesan", callback_data="m:bersih"), Btn("📢 Channel", callback_data="m:channel")],
+    [Btn("📋 Semua Menu", callback_data="m:semua")],
+    [Btn("👥 Pilih Grup", callback_data="x:grup")],
+])
 
 
 def tombol(kunci, chat):
     if kunci not in KATEGORI:
-        return utama(chat)
+        return UTAMA
     satu, baris = [], []
-    for cmd in isi(kunci, chat):
+    for cmd in KATEGORI[kunci][1]:
         if cmd in SAKLAR:
             # satu tombol: hijau = aktif, merah = nonaktif; ditekan untuk membalik
             gid = jarak.aktif(chat.id) if chat.type == "private" else chat.id
@@ -149,30 +136,27 @@ def tombol(kunci, chat):
     return InlineKeyboardMarkup(baris)
 
 
-def halaman(kunci, chat):
+def halaman(kunci):
     if kunci in KATEGORI:
-        judul = KATEGORI[kunci][0]
-        return kartu(judul, *map(blok, isi(kunci, chat)),
+        judul, daftar = KATEGORI[kunci]
+        return kartu(judul, *map(blok, daftar),
                      "<i>Tekan tombol di bawah untuk menjalankan perintah.</i>")
     if kunci == "semua":
-        bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"/{c}" for c in isi(k, chat))
-                  for k, (judul, _) in KATEGORI.items() if isi(k, chat)]
+        bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"/{c}" for c in daftar)
+                  for judul, daftar in KATEGORI.values()]
         return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)
-    ket = ("Pengaturan grup dan channel. Tindakan seperti blokir dan bisukan ada di menu grup."
-           if chat.type == "private" else
-           "Tindakan moderasi. Pengaturan ada di chat pribadi dengan bot.")
-    return kartu("🤖 PUSAT KENDALI GRUP", ket, "Silakan pilih kategori di bawah ini.")
+    return kartu("🤖 PUSAT KENDALI GRUP", "Selamat datang di layanan moderasi grup.",
+                 "Silakan pilih kategori di bawah ini.")
 
 
 @owner
 async def menu(update, ctx):
-    await update.effective_chat.send_message(halaman("beranda", update.effective_chat),
-                                             reply_markup=utama(update.effective_chat))
+    await update.effective_chat.send_message(halaman("beranda"), reply_markup=UTAMA)
 
 
 async def _tampilkan(q, kunci, chat):
     try:
-        await q.edit_message_text(halaman(kunci, chat), reply_markup=tombol(kunci, chat))
+        await q.edit_message_text(halaman(kunci), reply_markup=tombol(kunci, chat))
     except TelegramError:
         pass  # halaman sama ditekan dua kali
 
@@ -213,10 +197,6 @@ async def klik_perintah(update, ctx):
     if user.id not in OWNERS:
         return await q.answer(AKSES, show_alert=True)
     _, cmd, *arg = q.data.split(":")
-    if chat.type == "private" and cmd in DI_GRUP:  # termasuk tombol dari menu lama
-        return await q.answer("Tindakan ini dijalankan di grup. Kirim /menu di grup Anda.", show_alert=True)
-    if chat.type != "private" and cmd not in DI_GRUP:
-        return await q.answer("Pengaturan ini ada di chat pribadi dengan bot. Kirim /menu di sana.", show_alert=True)
     if cmd in BALASAN:
         return await q.answer(f"Balas pesan yang dituju, lalu ketik /{cmd}", show_alert=True)
     if not getattr(q.message, "date", None) or not q.message.date.timestamp():
