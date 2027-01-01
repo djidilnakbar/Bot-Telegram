@@ -80,10 +80,14 @@ Fitur moderasi anggota berlaku di grup, termasuk grup diskusi yang tertaut denga
 
 Jadwal yang terlewat lebih dari 1 jam (bot mati) tidak dikirim dan dilaporkan ke owner.
 
+## 👥 Grup belum muncul di daftar
+
+Di chat pribadi kirim `/grup` → **Daftarkan lewat Tautan**, lalu tempel tautan salah satu pesan grup.
+
 ## ↩️ Balas Pesan lewat Salin Tautan (chat pribadi)
 
-1. Di grup/channel, tekan pesan lalu pilih **Salin Tautan**.
+1. Di grup, tekan pesan lalu pilih **Salin Tautan**.
 2. Tempel di chat pribadi bot. Bot meminta isi balasan; balas pertanyaan itu dengan teks atau media.
 3. Cara cepat: `tautan isi balasan`, atau foto/video dengan keterangan diawali tautan.
 
-Bot harus anggota grup tersebut (untuk channel: admin dan terdaftar lewat `/tambahchannel`). Grup biasa tanpa fitur "Salin Tautan" tidak dapat dipakai. Satu balasan memuat satu media.
+Hanya untuk grup (bukan posting channel). Bot harus anggota grup tersebut. Grup biasa tanpa fitur "Salin Tautan" tidak dapat dipakai. Satu balasan memuat satu media.

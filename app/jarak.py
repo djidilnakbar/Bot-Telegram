@@ -17,6 +17,9 @@ simpanan.setdefault("grup", {})   # id grup -> nama
 simpanan.setdefault("aktif", {})  # id owner -> id grup
 simpanan.setdefault("hapus", [])  # id grup yang dihapus owner dari daftar
 
+NAMA_BOT = ""  # diisi saat bot mulai
+HAK_ADMIN = "delete_messages+restrict_members+invite_users+pin_messages"
+
 HANYA_DI_GRUP = ("pin", "purge", "hapussemua")  # butuh pesan atau konfirmasi di grup
 BUTUH_POSISI = ("hapus", "hapususer")           # butuh nomor pesan terakhir di grup
 PAKAI_BALASAN = ("pengumuman", "simpan")        # pesan yang dibalas hanya sumber teks
@@ -70,6 +73,10 @@ def tombol(uid):
              for c in simpanan["grup"]]
     if baris:
         baris.append([Btn("🗑 Hapus Grup", callback_data="g:menu")])
+    baris.append([Btn("🔗 Daftarkan lewat Tautan", callback_data="x:tambahgrup")])
+    if NAMA_BOT:
+        baris.append([Btn("➕ Tambahkan Bot ke Grup",
+                          url=f"https://t.me/{NAMA_BOT}?startgroup=true&admin={HAK_ADMIN}")])
     return InlineKeyboardMarkup(baris)
 
 

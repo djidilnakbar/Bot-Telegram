@@ -30,6 +30,7 @@ SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
 # tombol yang meminta isian: (label, petunjuk)
 ISIAN = {
     "balas": ("↩️ Balas via Tautan", "Tempel tautan pesan (Salin Tautan). Isi balasan boleh langsung ditulis setelahnya."),
+    "tambahgrup": ("🔗 Daftarkan Grup", "Tautan salah satu pesan grup (Salin Tautan), @username grup, atau ID grup."),
     "tambahkata": ("➕ Tambah Kata", "Kata yang akan dilarang."),
     "hapuskata": ("➖ Hapus Kata", "Kata yang akan dikeluarkan dari daftar."),
     "jadwal": ("⏰ Atur Jadwal", "Jam buka dan tutup, contoh: 07:00 - 23:00"),
@@ -63,7 +64,7 @@ ISIAN = {
 BALASAN = {"pin": "📌 Sematkan", "purge": "🧹 Bersihkan"}
 KHUSUS_GRUP = ("tambahkata", "hapuskata", "jadwal", "pengumuman", "hapus", "hapususer",
                "ban", "unban", "kick", "mute", "unmute", "resetwarn")
-KHUSUS_PRIBADI = ("balas", "tambahchannel", "post", "postpin", "hapuspost", "jadwalpost", "batalpost",
+KHUSUS_PRIBADI = ("balas", "tambahgrup", "tambahchannel", "post", "postpin", "hapuspost", "jadwalpost", "batalpost",
                   "editpost", "polling", "tandatangan", "sambutchannel")
 SALIN = ("post", "postpin")  # isian disalin utuh, termasuk media dan format
 CONTOH = {"jadwalpost": "20:00 Selamat malam", "jadwal": "07:00 - 23:00"}  # teks bayangan kolom ketik
@@ -164,6 +165,8 @@ def halaman(kunci, chat):
 
 @owner
 async def menu(update, ctx):
+    if update.effective_chat.type != "private":
+        jarak.pulihkan(update.effective_chat)  # owner memanggil menu: grup pasti dikenali
     await update.effective_chat.send_message(halaman("beranda", update.effective_chat),
                                              reply_markup=beranda(update.effective_chat))
 

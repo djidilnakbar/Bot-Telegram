@@ -404,3 +404,13 @@
 - Dicek: `.env` di ZIP terbaru sama persis dengan ZIP 25.
 - `.env` tidak ikut GitHub (`.gitignore`), jadi folder hasil `git clone` harus disalin `.env`-nya dari ZIP.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 53: Grup tidak terdeteksi, balas tautan khusus grup (1 Januari 2027)
+
+- Masalah: bot sudah admin, tetapi /grup menampilkan "Belum ada grup".
+- Penyebab belum pasti. Kemungkinan: belum ada kejadian dari grup yang diterima bot, grup pernah dihapus lewat "Hapus Grup", atau bot yang sama berjalan di perangkat lain.
+- Baru: tombol "Daftarkan lewat Tautan" (/tambahgrup) dan "Tambahkan Bot ke Grup". /menu di grup oleh owner juga mendaftarkan grup.
+- Balas via Tautan sekarang hanya untuk pesan grup (posting channel ditolak; komentar di grup diskusi tetap bisa).
+- Diubah: app/jarak.py, app/handlers/grup.py, app/handlers/menu.py, app/handlers/balas.py, app/panduan.py, main.py, README.md.
+- Status: diuji simulasi, belum di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

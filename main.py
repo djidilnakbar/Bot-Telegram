@@ -4,9 +4,9 @@ from telegram.constants import ParseMode
 from telegram.ext import (Application, CallbackQueryHandler, ChatMemberHandler,
                           CommandHandler, Defaults, MessageHandler, filters)
 
-from app import riwayat
+from app import jarak, riwayat
 from app.antiganda import kunci_tunggal, sekali
-from app.handlers.grup import pilih_grup
+from app.handlers.grup import pilih_grup, tambah_grup
 from app.jarak import klik_grup
 from app.config import TOKEN, log
 from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
@@ -32,6 +32,10 @@ async def error(update, ctx):
     log.error("Error: %s", ctx.error, exc_info=ctx.error)
 
 
+async def siap(app):
+    jarak.NAMA_BOT = app.bot.username
+
+
 async def tutup(app):
     riwayat.simpan()
 
@@ -39,9 +43,9 @@ async def tutup(app):
 def main():
     kunci = kunci_tunggal(TOKEN)  # noqa: F841 (ditahan selama bot hidup)
     app = Application.builder().token(TOKEN).defaults(Defaults(parse_mode=ParseMode.HTML)) \
-        .post_shutdown(tutup).build()
+        .post_init(siap).post_shutdown(tutup).build()
     perintah = {
-        ("start", "menu"): menu, "grup": pilih_grup, ("antilink", "antipromo", "antispam", "sambut"): saklar,
+        ("start", "menu"): menu, "grup": pilih_grup, "tambahgrup": tambah_grup, ("antilink", "antipromo", "antispam", "sambut"): saklar,
         "status": status, "tambahkata": tambahkata, "hapuskata": hapuskata,
         "daftarkata": daftarkata, ("buka", "tutup"): buka_tutup, "jadwal": jadwal,
         "pengumuman": pengumuman, ("pin", "unpin", "unpinall"): sematkan,

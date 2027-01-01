@@ -1,4 +1,4 @@
-"""Balas pesan grup atau channel memakai "Salin Tautan", khusus owner di chat pribadi.
+"""Balas pesan grup memakai "Salin Tautan", khusus owner di chat pribadi.
 
 Cara pakai:
   1. Tempel tautan saja          -> bot meminta isi balasan (teks, foto, video, dll.).
@@ -16,7 +16,7 @@ from telegram.error import TelegramError
 from telegram.ext import filters
 
 from app.config import OWNERS, ROOT, log
-from app.handlers import channel as kanal
+from app import jarak
 from app.handlers.menu import Pesan
 from app.utils import balas, bantuan, esc, kartu, owner, tandai_gagal
 
@@ -83,7 +83,7 @@ def alasan(e):
     if "repl" in pesan and "not found" in pesan:
         return "Pesan tujuan tidak ditemukan atau sudah dihapus."
     if "chat not found" in pesan:
-        return "Grup atau channel tidak ditemukan. Pastikan bot sudah menjadi anggotanya."
+        return "Grup tidak ditemukan. Pastikan bot sudah menjadi anggotanya."
     if any(k in pesan for k in ("not enough rights", "administrator rights", "forbidden", "not a member")):
         return "Bot tidak memiliki izin mengirim pesan di tempat tersebut."
     if "topic" in pesan and "closed" in pesan:
@@ -105,15 +105,13 @@ async def cari_tujuan(bot, cocok):
         chat = await bot.get_chat(chat.linked_chat_id)
         nomor, topik = int(komentar), 0
     if chat.type == "channel":
-        if str(chat.id) not in kanal.data["channel"]:
-            raise Ditolak("Channel ini belum terdaftar. Daftarkan dahulu melalui "
-                          "<code>/tambahchannel</code>.")
-    elif chat.type in ("group", "supergroup"):
-        saya = await bot.get_chat_member(chat.id, bot.id)
-        if saya.status in ("left", "kicked"):
-            raise Ditolak("Bot belum menjadi anggota grup tersebut.")
-    else:
-        raise Ditolak("Tautan tersebut bukan pesan grup atau channel.")
+        raise Ditolak("Fitur balas hanya untuk pesan di grup, bukan posting channel.")
+    if chat.type not in ("group", "supergroup"):
+        raise Ditolak("Tautan tersebut bukan pesan grup.")
+    saya = await bot.get_chat_member(chat.id, bot.id)
+    if saya.status in ("left", "kicked"):
+        raise Ditolak("Bot belum menjadi anggota grup tersebut.")
+    jarak.daftarkan(chat)
     return {"cid": chat.id, "nomor": nomor, "judul": chat.title,
             "jenis": chat.type, "nama": chat.username,
             "topik": topik if getattr(chat, "is_forum", False) and topik > 1 else None}
@@ -124,18 +122,13 @@ async def kirim_balasan(bot, t, sumber, mulai=0):
     umum = {"reply_parameters": ReplyParameters(message_id=t["nomor"])}
     if t["topik"]:
         umum["message_thread_id"] = t["topik"]
-    tanda = kanal.data.get("tanda", {}).get(str(t["cid"])) if t["jenis"] == "channel" else None
     if sumber.text:
         teks, entitas = potong(sumber.text, sumber.entities, mulai)
-        if tanda:
-            teks = f"{teks}\n\n{tanda}"
         return (await bot.send_message(t["cid"], teks, entities=entitas,
                                        parse_mode=None, **umum)).message_id
     media = any(getattr(sumber, jenis, None) for jenis in BERKETERANGAN)
-    if media and (mulai or tanda):  # keterangan perlu diubah
+    if media and mulai:  # keterangan perlu diubah
         teks, entitas = potong(sumber.caption or "", sumber.caption_entities, mulai)
-        if tanda:
-            teks = f"{teks}\n\n{tanda}".strip()
         umum.update(caption=teks, caption_entities=entitas, parse_mode=None)
     return (await bot.copy_message(t["cid"], sumber.chat_id, sumber.message_id, **umum)).message_id
 
