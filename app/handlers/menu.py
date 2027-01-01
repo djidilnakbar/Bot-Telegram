@@ -3,8 +3,8 @@ from telegram import InlineKeyboardButton as Btn, InlineKeyboardMarkup
 from telegram.error import TelegramError
 
 from app.config import OWNERS
-from app.panduan import KATEGORI
-from app.utils import blok, kartu, owner
+from app.panduan import KATEGORI, PANDUAN
+from app.utils import balas, bantuan, kartu, owner, ringkas
 
 TOMBOL = InlineKeyboardMarkup([
     [Btn("🛡 Keamanan", callback_data="m:aman"), Btn("⏰ Grup", callback_data="m:grup")],
@@ -17,11 +17,11 @@ TOMBOL = InlineKeyboardMarkup([
 def halaman(kunci):
     if kunci in KATEGORI:
         judul, daftar = KATEGORI[kunci]
-        return kartu(judul, *map(blok, daftar))
+        return kartu(judul, *map(ringkas, daftar), "ℹ️ Cara pakai: <code>/bantuan mute</code>")
     if kunci == "semua":
-        bagian = [f"<b>【 {judul} 】</b>\n\n" + "\n\n".join(map(blok, daftar))
+        bagian = [f"<b>【 {judul} 】</b>\n\n" + "\n\n".join(map(ringkas, daftar))
                   for judul, daftar in KATEGORI.values()]
-        return kartu("📋 SEMUA MENU", *bagian)
+        return kartu("📋 SEMUA MENU", *bagian, "ℹ️ Cara pakai: <code>/bantuan mute</code>")
     return kartu("🤖 BERANDA", "Selamat datang di bot moderasi grup.",
                  "Pilih kategori, atau tekan <b>Semua Menu</b>.")
 
@@ -29,6 +29,14 @@ def halaman(kunci):
 @owner
 async def menu(update, ctx):
     await update.effective_chat.send_message(halaman("beranda"), reply_markup=TOMBOL)
+
+
+@owner
+async def cara(update, ctx):
+    cmd = ctx.args[0].lstrip("/").lower() if ctx.args else ""
+    if cmd in PANDUAN:
+        return await bantuan(update, cmd)
+    await balas(update, "ℹ️ CARA PAKAI", "Contoh: <code>/bantuan mute</code>")
 
 
 async def klik_menu(update, ctx):

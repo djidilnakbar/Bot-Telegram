@@ -3,11 +3,13 @@
 KATEGORI = {
     "aman": ("🛡 KEAMANAN", ["antilink", "antipromo", "antispam", "tambahkata", "hapuskata", "daftarkata", "status"]),
     "grup": ("⏰ PENGATURAN GRUP", ["jadwal", "buka", "tutup", "sambut", "pengumuman", "pin", "unpin", "unpinall"]),
-    "mod": ("🔨 MODERASI", ["ban", "unban", "kick", "mute", "unmute", "resetwarn"]),
+    "mod": ("🔨 MODERASI", ["hapus", "hapussemua", "ban", "unban", "kick", "mute", "unmute", "resetwarn"]),
     "alat": ("🧰 ALAT", ["simpan", "catatan", "lihat", "hapuscatatan", "hitung"]),
 }
 
 PANDUAN = {
+    "hapus": ("Hapus pesan.", ["/hapus  (balas pesan)", "/hapus 20"]),
+    "hapussemua": ("Bersihkan semua pesan.", ["/hapussemua", "/hapussemua  (balas pesan awal)"]),
     "antilink": ("Hapus semua link (on/off).", ["/antilink on"]),
     "antipromo": ("Hapus pesan promosi (on/off).", ["/antipromo on"]),
     "antispam": ("Bisukan pengirim spam (on/off).", ["/antispam on"]),
@@ -29,7 +31,7 @@ PANDUAN = {
     "mute": ("Bisukan: m = menit, j = jam, h = hari.", ["/mute @username 10m", "/mute 123456789 10m", "/mute 10m  (balas pesan)"]),
     "unmute": ("Cabut bisu.", ["/unmute @username", "/unmute 123456789", "/unmute  (balas pesan)"]),
     "resetwarn": ("Hapus peringatan.", ["/resetwarn @username", "/resetwarn 123456789", "/resetwarn  (balas pesan)"]),
-    "simpan": ("Simpan catatan. Gunakan | bila judul lebih dari satu kata.", ["/simpan aturan Dilarang spam dan promosi.", "/simpan jam operasional | Buka pukul 07.00", "/simpan info  (balas pesan)"]),
+    "simpan": ("Simpan catatan.", ["/simpan aturan Dilarang spam"]),
     "catatan": ("Lihat daftar catatan.", ["/catatan"]),
     "lihat": ("Baca catatan.", ["/lihat aturan"]),
     "hapuscatatan": ("Hapus catatan.", ["/hapuscatatan aturan"]),

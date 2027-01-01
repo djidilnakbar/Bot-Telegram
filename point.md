@@ -126,3 +126,12 @@
 
 - Keluhan: yang terbaca hanya kalimat depan. Isi kini disimpan utuh dan ditampilkan saat disimpan serta di `/catatan`.
 - Judul banyak kata pakai `|`; bisa juga balas pesan dengan `/simpan judul`.
+
+## Poin 22: Menu ringkas dan hapus pesan
+
+- Menu satu baris per perintah; contoh lengkap lewat `/bantuan <perintah>`.
+- `/hapus` (balas pesan), `/hapus 20`, `/hapussemua` (dengan konfirmasi, maks. 1000 pesan).
+
+## Poin 23: Teks simpan diringkas
+
+- Konfirmasi `/simpan` hanya judul dan cara membaca; panduan cukup satu contoh.
