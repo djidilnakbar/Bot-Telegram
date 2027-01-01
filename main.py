@@ -11,6 +11,8 @@ from app.jarak import klik_grup
 from app.config import TOKEN, log
 from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
                                 rekam_pesan, simpan_riwayat)
+from app.handlers.balas import (balas_tautan, pesan_tautan, terima_balasan,
+                                SARING_TAUTAN, SARING_ISI)
 from app.handlers.catatan import simpan, catatan, lihat, hapuscatatan
 from app.handlers.channel import (channel, tambahchannel, lepaschannel, post, unpinchannel,
                                   hapuspost, hapussemuapost, klik_channel, status_bot)
@@ -53,6 +55,7 @@ def main():
         "tandatangan": tandatangan, "jadwalpost": jadwalpost, "antrian": antrian,
         "batalpost": batalpost, "editpost": editpost, "polling": polling,
         "infochannel": infochannel, "sambutchannel": sambutchannel,
+        "balas": balas_tautan,
     }
     # daftar fungsi per perintah, dipakai juga oleh tombol menu
     app.bot_data["perintah"] = {c: f for k, f in perintah.items()
@@ -69,6 +72,9 @@ def main():
     app.add_handler(CallbackQueryHandler(sekali(klik_grup), pattern=r"^g:"))
     app.add_handler(ChatMemberHandler(status_bot, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(ChatMemberHandler(sambut, ChatMemberHandler.CHAT_MEMBER))
+    # balas lewat Salin Tautan (khusus chat pribadi); harus sebelum kalkulator
+    app.add_handler(MessageHandler(SARING_TAUTAN, pesan_tautan))
+    app.add_handler(MessageHandler(SARING_ISI, terima_balasan), group=3)
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, pm_hitung))
     # grup 1: semua pesan grup diperiksa, termasuk perintah dari member dan pesan yang diedit
     app.add_handler(MessageHandler(filters.ChatType.GROUPS & ~filters.StatusUpdate.ALL, moderasi), group=1)

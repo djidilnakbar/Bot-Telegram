@@ -29,6 +29,7 @@ SAKLAR = {"antilink": "Anti Tautan", "antipromo": "Anti Promosi",
           "antispam": "Anti Spam", "sambut": "Sambutan"}
 # tombol yang meminta isian: (label, petunjuk)
 ISIAN = {
+    "balas": ("↩️ Balas via Tautan", "Tempel tautan pesan (Salin Tautan). Isi balasan boleh langsung ditulis setelahnya."),
     "tambahkata": ("➕ Tambah Kata", "Kata yang akan dilarang."),
     "hapuskata": ("➖ Hapus Kata", "Kata yang akan dikeluarkan dari daftar."),
     "jadwal": ("⏰ Atur Jadwal", "Jam buka dan tutup, contoh: 07:00 - 23:00"),
@@ -62,7 +63,7 @@ ISIAN = {
 BALASAN = {"pin": "📌 Sematkan", "purge": "🧹 Bersihkan"}
 KHUSUS_GRUP = ("tambahkata", "hapuskata", "jadwal", "pengumuman", "hapus", "hapususer",
                "ban", "unban", "kick", "mute", "unmute", "resetwarn")
-KHUSUS_PRIBADI = ("tambahchannel", "post", "postpin", "hapuspost", "jadwalpost", "batalpost",
+KHUSUS_PRIBADI = ("balas", "tambahchannel", "post", "postpin", "hapuspost", "jadwalpost", "batalpost",
                   "editpost", "polling", "tandatangan", "sambutchannel")
 SALIN = ("post", "postpin")  # isian disalin utuh, termasuk media dan format
 CONTOH = {"jadwalpost": "20:00 Selamat malam", "jadwal": "07:00 - 23:00"}  # teks bayangan kolom ketik
@@ -101,6 +102,7 @@ UTAMA = InlineKeyboardMarkup([
     [Btn("🔨 Moderasi", callback_data="m:mod"), Btn("🧰 Alat", callback_data="m:alat")],
     [Btn("🗑 Hapus Pesan", callback_data="m:bersih"), Btn("📢 Channel", callback_data="m:channel")],
     [Btn("📋 Semua Menu", callback_data="m:semua")],
+    [Btn("↩️ Balas via Tautan", callback_data="m:balas")],
     [Btn("👥 Pilih Grup", callback_data="x:grup")],
 ])
 # di grup: tanpa Channel dan Pilih Grup, karena perintah otomatis berlaku untuk grup itu
@@ -154,7 +156,7 @@ def halaman(kunci, chat):
     if kunci == "semua":
         bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"/{c}" for c in daftar)
                   for kat, (judul, daftar) in KATEGORI.items()
-                  if kat != "channel" or chat.type == "private"]
+                  if kat not in ("channel", "balas") or chat.type == "private"]
         return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)
     return kartu("🤖 PUSAT KENDALI GRUP", "Selamat datang di layanan moderasi grup.",
                  "Silakan pilih kategori di bawah ini.")
@@ -167,7 +169,7 @@ async def menu(update, ctx):
 
 
 async def _tampilkan(q, kunci, chat):
-    if kunci == "channel" and chat.type != "private":
+    if kunci in ("channel", "balas") and chat.type != "private":
         kunci = "beranda"  # tombol dari menu lama di grup
     try:
         await q.edit_message_text(halaman(kunci, chat), reply_markup=tombol(kunci, chat))
