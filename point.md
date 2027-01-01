@@ -139,3 +139,8 @@
 - Batas Telegram: hanya pesan kurang dari 48 jam; bot harus admin dengan izin Hapus pesan.
 - File baru: `app/riwayat.py` (catatan ID pesan, tanpa isi, di `riwayat.json`) dan `app/handlers/hapus.py`.
 - Status: diuji dengan simulasi, belum diuji di grup Telegram asli.
+
+## Poin 23: /del dihapus
+
+- Permintaan: "hapus saja /del". Alias `/del` dihilangkan; perintah hapus pesan hanya `/hapus`.
+- Ini menggantikan penyebutan `/del` di Poin 22.

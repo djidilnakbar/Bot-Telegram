@@ -24,7 +24,7 @@ PANDUAN = {
     "pin": ("Balas sebuah pesan untuk menyematkannya.", ["/pin"]),
     "unpin": ("Lepas sematan.", ["/unpin"]),
     "unpinall": ("Lepas semua sematan.", ["/unpinall"]),
-    "hapus": ("Hapus pesan yang dibalas, atau sejumlah pesan terakhir. Alias: /del.", ["/hapus  (balas pesan)", "/hapus 20"]),
+    "hapus": ("Hapus pesan yang dibalas, atau sejumlah pesan terakhir.", ["/hapus  (balas pesan)", "/hapus 20"]),
     "purge": ("Balas pesan: hapus dari pesan itu sampai yang terbaru.", ["/purge  (balas pesan)"]),
     "hapususer": ("Hapus pesan satu anggota (48 jam terakhir).", ["/hapususer  (balas pesan)", "/hapususer @username", "/hapususer 123456789"]),
     "hapussemua": ("Hapus semua pesan 48 jam terakhir, dengan konfirmasi.", ["/hapussemua"]),

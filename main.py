@@ -38,7 +38,7 @@ def main():
         ("ban", "unban", "kick", "mute", "unmute", "resetwarn"): tindak,
         "simpan": simpan, "catatan": catatan, "lihat": lihat,
         "hapuscatatan": hapuscatatan, "hitung": kalkulator,
-        ("hapus", "del"): hapus, "purge": purge, "hapususer": hapususer, "hapussemua": hapussemua,
+        "hapus": hapus, "purge": purge, "hapususer": hapususer, "hapussemua": hapussemua,
     }
     baru = filters.UpdateType.MESSAGE
     for cmd, fungsi in perintah.items():
