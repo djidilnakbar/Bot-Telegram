@@ -9,10 +9,10 @@ from telegram import ChatPermissions
 from telegram.error import TelegramError
 
 from app.config import (DUP_MAX, DUP_SEC, FLOOD_MAX, FLOOD_MUTE_MIN, FLOOD_SEC, MAX_WARN,
-                        OWNERS, TZ, WARN_MUTE_MIN, log)
+                        OWNERS, TZ, WARN_MUTE_MIN, JEDA_HAPUS, log)
 from app.database import grup, save
 from app.handlers.kalkulator import jawab_hitung
-from app.utils import balas, daftar_admin, nama
+from app.utils import kartu, daftar_admin, nama
 
 LEET = str.maketrans("013457@$", "oieastas")
 RE_LINK = re.compile(
@@ -76,6 +76,20 @@ def cek_spam(msg):
     return None
 
 
+async def hapus_pesan(ctx):
+    chat_id, ids = ctx.job.data
+    try:
+        await ctx.bot.delete_messages(chat_id, ids)
+    except TelegramError as e:
+        log.warning("Gagal menghapus di %s: %s", chat_id, e.message)
+
+
+async def tegur(ctx, msg, ids, judul, *baris):
+    """Jadwalkan penghapusan, lalu balas pesan pelanggar."""
+    ctx.job_queue.run_once(hapus_pesan, JEDA_HAPUS, data=(msg.chat_id, ids))
+    await msg.reply_text(kartu(judul, *baris, f"Pesan ini dihapus dalam {JEDA_HAPUS} detik."))
+
+
 async def moderasi(update, ctx):
     msg, chat, user = update.effective_message, update.effective_chat, update.effective_user
     if msg.is_automatic_forward or (msg.sender_chat and msg.sender_chat.id == chat.id):
@@ -91,15 +105,13 @@ async def moderasi(update, ctx):
                 ids = cek_spam(msg)
                 if ids:
                     await bisukan(chat, user.id, FLOOD_MUTE_MIN)
-                    await chat.delete_messages(ids)
-                    return await balas(update, "🚨 ANTI SPAM",
-                                       f"{nama(user)} dibisukan {FLOOD_MUTE_MIN} menit.")
+                    return await tegur(ctx, msg, ids, "🚨 SPAM TERDETEKSI", f"Pengguna: {nama(user)}",
+                                       f"Dibisukan {FLOOD_MUTE_MIN} menit.")
         alasan = pelanggaran(msg, g)
         if not alasan:
             return
-        await msg.delete()
-        if msg.sender_chat:  # kirim sebagai channel: cukup hapus
-            return
+        if msg.sender_chat:  # dikirim sebagai channel: tanpa peringatan akun
+            return await tegur(ctx, msg, [msg.message_id], "⚠️ PELANGGARAN", f"Alasan: {alasan}")
         uid = str(user.id)
         jumlah = g["warn"].get(uid, 0) + 1
         hukuman = f"Peringatan: <b>{jumlah}/{MAX_WARN}</b>"
@@ -108,7 +120,7 @@ async def moderasi(update, ctx):
             jumlah, hukuman = 0, f"Dibisukan {WARN_MUTE_MIN} menit."
         g["warn"][uid] = jumlah
         save()
-        await balas(update, "⚠️ PELANGGARAN", f"Pengguna: {nama(user)}",
+        await tegur(ctx, msg, [msg.message_id], "⚠️ PELANGGARAN", f"Pengguna: {nama(user)}",
                     f"Alasan: {alasan}", hukuman)
     except TelegramError as e:
         log.warning("Moderasi gagal di %s: %s", chat.id, e.message)

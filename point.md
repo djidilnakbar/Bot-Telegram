@@ -83,3 +83,7 @@
 ## Poin 12: Tombol menu
 
 - Tombol kategori (Keamanan, Grup, Moderasi, Alat) tetap ada, ditambah Semua Menu dan Beranda.
+
+## Poin 13: Balas pesan pelanggar
+
+- Bot membalas pesan link/promosi/spam, lalu menghapusnya setelah 5 detik (`JEDA_HAPUS` di `app/config.py`).

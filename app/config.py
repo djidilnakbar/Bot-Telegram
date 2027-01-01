@@ -20,6 +20,7 @@ if not TOKEN or not OWNERS:
 MAX_WARN, WARN_MUTE_MIN = 3, 60
 FLOOD_MAX, FLOOD_SEC, FLOOD_MUTE_MIN = 5, 8, 10
 DUP_MAX, DUP_SEC = 3, 60
+JEDA_HAPUS = 5  # detik sebelum pesan pelanggar dihapus
 
 KATA_PROMO = [
     "promo", "diskon", "open bo", "open order", "jual", "wts", "wtb", "ready stock",
