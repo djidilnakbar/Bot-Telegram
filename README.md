@@ -39,3 +39,17 @@ Jadikan bot admin grup dengan izin hapus pesan, batasi anggota, dan sematkan pes
 ## 🔒 Keamanan
 
 Jangan pernah mengunggah file `.env`.
+
+## 📋 Contoh Perintah
+
+| Perintah | Fungsi |
+|---|---|
+| `/menu` | Membuka menu |
+| `/jadwal 07:00 - 23:00` | Jadwal buka dan tutup grup |
+| `/mute @username 10m` | Bisukan anggota (bisa juga ID atau balas pesan) |
+| `/pin` | Sematkan pesan yang dibalas |
+| `/pengumuman <teks>` | Kirim pengumuman |
+
+## 🛠 Perintah Make
+
+`make install`, `make run`, `make update`

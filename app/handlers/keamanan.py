@@ -1,6 +1,6 @@
 """Saklar fitur dan kata terlarang."""
 from app.database import grup, save
-from app.utils import bantuan, balas, esc, owner
+from app.utils import zona, bantuan, balas, esc, owner
 
 @owner(hanya_grup=True)
 async def saklar(update, ctx):
@@ -20,7 +20,7 @@ async def status(update, ctx):
     await balas(update, "📊 STATUS GRUP",
                 f"Anti link: {on(g['antilink'])}", f"Anti promosi: {on(g['antipromo'])}",
                 f"Anti spam: {on(g['antispam'])}", f"Sambutan: {on(g['sambut'])}",
-                f"Jadwal: {f'{j[0]} - {j[1]} WIB' if j else 'mati'}")
+                f"Jadwal: {f'{j[0]} - {j[1]} {zona()}' if j else 'mati'}")
 
 
 @owner(hanya_grup=True)

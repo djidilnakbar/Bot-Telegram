@@ -107,3 +107,17 @@
 - Bug: "Chat not modified" dianggap gagal sehingga tidak ada pesan. Sudah diperbaiki.
 - `/jadwal` kini langsung diterapkan, cek izin bot, dan melaporkan kegagalan ke grup.
 - Menunggu hasil tes pengguna (kalau masih gagal: kirim screenshot grup dan log Termux).
+
+## Poin 18: Bahasa resmi dan zona waktu
+
+- Teks yang terlihat member dibuat formal.
+- Label zona mengikuti `TIMEZONE`. Dari screenshot, jam HP 1 jam di depan WIB, jadi kemungkinan perlu `Asia/Makassar` (WITA).
+
+## Poin 19: Zona waktu
+
+- Diputuskan memakai WIB: `TIMEZONE=Asia/Jakarta` di `.env`. Tidak perlu ubah kode.
+
+## Poin 20: ZIP final
+
+- Satu ZIP berisi seluruh proyek terbaru (jadwal WIB). Berisi `.env` (rahasia), jangan dibagikan.
+- Belum ada konfirmasi pengguna bahwa jadwal sudah berjalan di grup asli.

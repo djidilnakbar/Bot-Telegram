@@ -7,7 +7,7 @@ from telegram.error import TelegramError
 
 from app.config import TZ, log
 from app.database import data, grup, save
-from app.utils import bantuan, balas, kartu, owner
+from app.utils import zona, bantuan, balas, kartu, owner
 
 async def atur_grup(bot, chat_id, buka):
     g = grup(chat_id)
@@ -30,9 +30,19 @@ async def atur_grup(bot, chat_id, buka):
         if "modified" not in e.message.lower():  # izin sudah sama: bukan kegagalan
             raise
     save()
-    await bot.send_message(chat_id, kartu(
-        "🔓 GRUP DIBUKA" if buka else "🔒 GRUP DITUTUP",
-        "Silakan mengobrol dengan tertib." if buka else "Sampai jumpa saat grup dibuka kembali."))
+    jam = g.get("jadwal")
+    if buka:
+        judul = "🔓 GRUP TELAH DIBUKA"
+        baris = ["Selamat beraktivitas. Diskusi grup sudah dapat dilanjutkan.",
+                 "Mohon menjaga kesopanan dan mematuhi peraturan grup."]
+        if jam:
+            baris.append(f"🕒 Jam operasional: <b>{jam[0]} - {jam[1]} {zona()}</b>")
+    else:
+        judul = "🔒 GRUP TELAH DITUTUP"
+        baris = ["Sesi diskusi telah berakhir.", "Terima kasih atas partisipasi Anda."]
+        if jam:
+            baris.append(f"🕒 Grup dibuka kembali pukul <b>{jam[0]} {zona()}</b>.")
+    await bot.send_message(chat_id, kartu(judul, *baris))
 
 
 @owner(hanya_grup=True)
@@ -47,7 +57,7 @@ async def jadwal(update, ctx):
     if ctx.args == ["off"]:
         g["jadwal"] = g["jadwal_state"] = None
         save()
-        return await balas(update, "✅ JADWAL DIMATIKAN", "Status grup tidak berubah.")
+        return await balas(update, "⏰ JADWAL DINONAKTIFKAN", "Buka dan tutup otomatis telah dihentikan.")
     try:
         # terima "07:00 - 23:00", "07:00-23:00", atau "07:00 23:00"
         cocok = re.fullmatch(r"(\d{1,2}:\d{2})(?:\s*[-–—]\s*|\s+)(\d{1,2}:\d{2})", " ".join(ctx.args))
@@ -64,9 +74,10 @@ async def jadwal(update, ctx):
                            "Jadikan bot admin dengan izin <b>Blokir/Batasi pengguna</b>, lalu ulangi.")
     g["jadwal"], g["jadwal_state"] = [a, b], None
     save()
-    await balas(update, "⏰ JADWAL AKTIF", f"<b>{a} - {b} WIB</b>", f"Buka: {a} WIB\nTutup: {b} WIB",
-                f"Jam sekarang: {datetime.now(TZ):%H:%M} WIB",
-                "Admin grup tetap bisa mengirim pesan saat grup ditutup.")
+    await balas(update, "⏰ JADWAL OPERASIONAL GRUP",
+                "Jadwal buka dan tutup grup telah ditetapkan.",
+                f"🟢 Dibuka: <b>{a} {zona()}</b>\n🔴 Ditutup: <b>{b} {zona()}</b>",
+                "Berlaku otomatis setiap hari. Terima kasih atas perhatiannya.")
     await terapkan(ctx.bot, update.effective_chat.id)
 
 

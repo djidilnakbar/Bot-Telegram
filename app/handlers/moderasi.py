@@ -98,7 +98,7 @@ def kutipan(msg, g):
 async def tegur(ctx, msg, ids, judul, *baris):
     """Jadwalkan penghapusan, lalu balas pesan pelanggar."""
     ctx.job_queue.run_once(hapus_pesan, JEDA_HAPUS, data=(msg.chat_id, ids))
-    isi = kartu(judul, *baris, f"Pesan ini dihapus dalam {JEDA_HAPUS} detik.")
+    isi = kartu(judul, *baris, f"<i>Pesan tersebut akan dihapus dalam {JEDA_HAPUS} detik.</i>")
     await msg.reply_text(kutipan(msg, grup(msg.chat_id)) + "\n" + isi)
 
 
@@ -117,22 +117,22 @@ async def moderasi(update, ctx):
                 ids = cek_spam(msg)
                 if ids:
                     await bisukan(chat, user.id, FLOOD_MUTE_MIN)
-                    return await tegur(ctx, msg, ids, "🚨 SPAM TERDETEKSI", f"Pengguna: {nama(user)}",
-                                       f"Dibisukan {FLOOD_MUTE_MIN} menit.")
+                    return await tegur(ctx, msg, ids, "🚨 AKTIVITAS SPAM TERDETEKSI", f"Pengguna: {nama(user)}",
+                                       f"Akses mengirim pesan dibatasi selama {FLOOD_MUTE_MIN} menit.")
         alasan = pelanggaran(msg, g)
         if not alasan:
             return
         if msg.sender_chat:  # dikirim sebagai channel: tanpa peringatan akun
-            return await tegur(ctx, msg, [msg.message_id], "⚠️ PELANGGARAN", f"Alasan: {alasan}")
+            return await tegur(ctx, msg, [msg.message_id], "⚠️ PELANGGARAN PERATURAN", f"Keterangan: {alasan}")
         uid = str(user.id)
         jumlah = g["warn"].get(uid, 0) + 1
         hukuman = f"Peringatan: <b>{jumlah}/{MAX_WARN}</b>"
         if jumlah >= MAX_WARN:
             await bisukan(chat, user.id, WARN_MUTE_MIN)
-            jumlah, hukuman = 0, f"Dibisukan {WARN_MUTE_MIN} menit."
+            jumlah, hukuman = 0, f"Akses mengirim pesan dibatasi selama {WARN_MUTE_MIN} menit."
         g["warn"][uid] = jumlah
         save()
-        await tegur(ctx, msg, [msg.message_id], "⚠️ PELANGGARAN", f"Pengguna: {nama(user)}",
-                    f"Alasan: {alasan}", hukuman)
+        await tegur(ctx, msg, [msg.message_id], "⚠️ PELANGGARAN PERATURAN", f"Pengguna: {nama(user)}",
+                    f"Keterangan: {alasan}", hukuman)
     except TelegramError as e:
         log.warning("Moderasi gagal di %s: %s", chat.id, e.message)

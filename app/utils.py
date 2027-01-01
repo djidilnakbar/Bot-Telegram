@@ -1,12 +1,13 @@
 """Fungsi bantu dan pembatasan akses."""
 import html
 import time
+from datetime import datetime
 
 from telegram import Update
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes
 
-from app.config import OWNERS
+from app.config import OWNERS, TZ
 from app.panduan import PANDUAN
 
 def esc(x):
@@ -15,6 +16,11 @@ def esc(x):
 
 def nama(user):
     return f'<a href="tg://user?id={user.id}">{esc(user.full_name)}</a>'
+
+
+def zona():
+    """WIB, WITA, atau WIT sesuai TIMEZONE di .env."""
+    return datetime.now(TZ).tzname()
 
 
 def kartu(judul, *baris):

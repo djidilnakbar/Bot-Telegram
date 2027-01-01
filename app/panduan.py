@@ -15,7 +15,7 @@ PANDUAN = {
     "hapuskata": ("Hapus kata terlarang.", ["/hapuskata jasa"]),
     "daftarkata": ("Lihat semua kata terlarang.", ["/daftarkata"]),
     "status": ("Lihat pengaturan grup.", ["/status"]),
-    "jadwal": ("Buka dan tutup grup otomatis (WIB).", ["/jadwal 07:00 - 23:00", "/jadwal off"]),
+    "jadwal": ("Buka dan tutup grup otomatis setiap hari.", ["/jadwal 07:00 - 23:00", "/jadwal off"]),
     "buka": ("Buka grup sekarang.", ["/buka"]),
     "tutup": ("Tutup grup sekarang.", ["/tutup"]),
     "sambut": ("Sapaan member baru (on/off).", ["/sambut on"]),

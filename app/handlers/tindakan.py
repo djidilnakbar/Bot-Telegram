@@ -9,6 +9,16 @@ from app.handlers.moderasi import bisukan
 from app.handlers.pengguna import cari_target
 from app.utils import bantuan, balas, daftar_admin, nama, owner
 
+HASIL = {
+    "ban": ("⛔ ANGGOTA DIBLOKIR", "Telah dikeluarkan secara permanen dari grup."),
+    "unban": ("✅ BLOKIR DICABUT", "Sudah dapat bergabung kembali ke grup."),
+    "kick": ("🚪 ANGGOTA DIKELUARKAN", "Telah dikeluarkan dari grup."),
+    "mute": ("🔇 AKSES DIBATASI", "Untuk sementara tidak dapat mengirim pesan."),
+    "unmute": ("🔊 AKSES DIPULIHKAN", "Sudah dapat mengirim pesan kembali."),
+    "resetwarn": ("🧹 PERINGATAN DIHAPUS", "Catatan peringatan telah dibersihkan."),
+}
+
+
 @owner(hanya_grup=True)
 async def tindak(update, ctx):
     msg, chat = update.effective_message, update.effective_chat
@@ -44,4 +54,5 @@ async def tindak(update, ctx):
     elif cmd == "resetwarn":
         grup(chat.id)["warn"].pop(str(uid), None)
         save()
-    await balas(update, f"✅ {cmd.upper()} BERHASIL", f"Target: {label}", *([info] if info else []))
+    judul, kalimat = HASIL[cmd]
+    await balas(update, judul, f"Anggota: {label}", kalimat, *([info] if info else []))

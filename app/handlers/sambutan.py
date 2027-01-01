@@ -14,6 +14,7 @@ async def sambut(update, ctx):
         return
     if grup(cm.chat.id)["sambut"]:
         await cm.chat.send_message(kartu(
-            "👋 SELAMAT DATANG", f"Halo {nama(baru.user)}!",
+            "👋 SELAMAT DATANG", f"Halo, {nama(baru.user)}.",
             f"Selamat bergabung di <b>{esc(cm.chat.title)}</b>.",
-            "Dilarang kirim link, promosi, dan spam."))
+            "Demi kenyamanan bersama, mohon tidak mengirim tautan, promosi, maupun spam.",
+            "Semoga Anda betah."))
