@@ -7,7 +7,7 @@ from telegram import Update
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes
 
-from app.config import OWNERS, TZ
+from app.config import OWNERS, TZ, log
 from app.panduan import PANDUAN
 
 def esc(x):
@@ -48,6 +48,11 @@ def owner(func=None, *, hanya_grup=False):
     def bungkus(f):
         async def jalan(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             user, chat = update.effective_user, update.effective_chat
+            msg = update.effective_message
+            if msg.sender_chat and msg.sender_chat.id == chat.id:  # admin anonim
+                return await balas(update, "ℹ️ ADMIN ANONIM",
+                                   "Bot tidak dapat mengenali pengirim anonim.",
+                                   "Matikan <b>Tetap Anonim</b> pada hak admin Anda, lalu ulangi perintah.")
             if not user or user.id not in OWNERS:
                 return
             if hanya_grup and chat.type == "private":
@@ -57,6 +62,9 @@ def owner(func=None, *, hanya_grup=False):
             except TelegramError as e:
                 await balas(update, "❌ GAGAL", esc(e.message),
                             "Pastikan bot sudah menjadi admin dengan izin lengkap.")
+            except Exception as e:  # jangan diam: laporkan ke owner
+                log.error("Perintah gagal", exc_info=e)
+                await balas(update, "❌ GAGAL", esc(f"{type(e).__name__}: {e}"))
         return jalan
     return bungkus(func) if func else bungkus
 

@@ -144,3 +144,13 @@
 
 - Permintaan: "hapus saja /del". Alias `/del` dihilangkan; perintah hapus pesan hanya `/hapus`.
 - Ini menggantikan penyebutan `/del` di Poin 22.
+
+## Poin 24: /buka tidak bisa membuka grup (1 Januari 2027)
+
+- Keluhan: saat `/buka`, grup tidak terbuka; minta dibuat sangat profesional.
+- Pemulihan izin kini tahan terhadap jenis izin baru Telegram yang belum dikenal library (sebelumnya bisa error tanpa pesan).
+- Pesan penutupan diberi tombol "Buka Grup (Owner)", karena saat grup tertutup owner non-admin tidak bisa mengetik.
+- Admin anonim kini mendapat penjelasan (sebelumnya bot diam).
+- Bot memeriksa grup benar-benar terbuka; semua kegagalan dilaporkan di grup.
+- Bug lain diperbaiki: error pada hapus otomatis pesan pelanggar (`moderasi.py`).
+- Status: diuji dengan simulasi, belum diuji di grup Telegram asli. Penyebab pasti belum terkonfirmasi (belum ada log Termux).

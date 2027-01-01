@@ -9,7 +9,7 @@ from app.config import TOKEN, log
 from app.handlers.hapus import (hapus, purge, hapususer, hapussemua, klik_hapus,
                                 rekam_pesan, simpan_riwayat)
 from app.handlers.catatan import simpan, catatan, lihat, hapuscatatan
-from app.handlers.jadwal import buka_tutup, jadwal, cek_jadwal
+from app.handlers.jadwal import buka_tutup, jadwal, cek_jadwal, klik_buka
 from app.handlers.kalkulator import kalkulator, pm_hitung
 from app.handlers.keamanan import saklar, status, tambahkata, hapuskata, daftarkata
 from app.handlers.menu import menu, klik_menu
@@ -45,6 +45,7 @@ def main():
         app.add_handler(CommandHandler(cmd, fungsi, filters=baru))
     app.add_handler(CallbackQueryHandler(klik_menu, pattern=r"^m:"))
     app.add_handler(CallbackQueryHandler(klik_hapus, pattern=r"^h:"))
+    app.add_handler(CallbackQueryHandler(klik_buka, pattern=r"^j:buka$"))
     app.add_handler(ChatMemberHandler(sambut, ChatMemberHandler.CHAT_MEMBER))
     app.add_handler(MessageHandler(filters.ChatType.PRIVATE & filters.TEXT & ~filters.COMMAND, pm_hitung))
     # grup 1: semua pesan grup diperiksa, termasuk perintah dari member dan pesan yang diedit

@@ -59,11 +59,11 @@ async def bisukan(chat, user_id, menit=None):
     await chat.restrict_member(user_id, ChatPermissions.no_permissions(), until_date=until)
 
 
-riwayat = defaultdict(lambda: deque(maxlen=20))
+jejak = defaultdict(lambda: deque(maxlen=20))
 
 
 def cek_spam(msg):
-    q = riwayat[(msg.chat_id, msg.from_user.id)]
+    q = jejak[(msg.chat_id, msg.from_user.id)]
     now = time.time()
     isi = msg.text or msg.caption or getattr(msg.sticker, "file_unique_id", None)
     q.append((now, msg.message_id, isi, msg.media_group_id))
