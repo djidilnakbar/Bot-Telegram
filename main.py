@@ -43,7 +43,8 @@ def main():
     app.add_handler(MessageHandler(filters.ChatType.GROUPS, rekam), group=-1)
     app.add_handler(ChatMemberHandler(rekam, ChatMemberHandler.CHAT_MEMBER), group=-1)
     app.add_error_handler(error)
-    app.job_queue.run_repeating(cek_jadwal, interval=30, first=5)
+    app.job_queue.run_repeating(cek_jadwal, interval=20, first=5,
+                                job_kwargs={"misfire_grace_time": 20, "coalesce": True})
     log.info("Bot berjalan...")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 

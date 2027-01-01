@@ -97,3 +97,13 @@
 
 - Ban/unban/kick/mute/unmute/resetwarn: balas pesan, `@username`, atau ID. Bisa juga balas teguran bot.
 - Username hanya dikenali jika member pernah terlihat oleh bot (batasan Telegram).
+
+## Poin 16: Format jadwal
+
+- `/jadwal 07:00 - 23:00` (tanpa tanda - tetap bisa).
+
+## Poin 17: Jadwal tidak berfungsi
+
+- Bug: "Chat not modified" dianggap gagal sehingga tidak ada pesan. Sudah diperbaiki.
+- `/jadwal` kini langsung diterapkan, cek izin bot, dan melaporkan kegagalan ke grup.
+- Menunggu hasil tes pengguna (kalau masih gagal: kirim screenshot grup dan log Termux).
