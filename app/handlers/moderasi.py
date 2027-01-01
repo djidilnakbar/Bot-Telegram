@@ -12,7 +12,7 @@ from app.config import (DUP_MAX, DUP_SEC, FLOOD_MAX, FLOOD_MUTE_MIN, FLOOD_SEC, 
                         OWNERS, TZ, WARN_MUTE_MIN, JEDA_HAPUS, log)
 from app.database import grup, save
 from app.handlers.kalkulator import jawab_hitung
-from app.utils import kartu, daftar_admin, nama
+from app.utils import esc, kartu, daftar_admin, nama
 
 LEET = str.maketrans("013457@$", "oieastas")
 RE_LINK = re.compile(
@@ -84,10 +84,22 @@ async def hapus_pesan(ctx):
         log.warning("Gagal menghapus di %s: %s", chat_id, e.message)
 
 
+def kutipan(msg, g):
+    """Kutipan pesan pelanggar. Link, nomor, username, dan kata promosi disensor,
+    sehingga tetap aman dibaca setelah pesan aslinya dihapus."""
+    teks = bersihkan(msg.text or msg.caption or "") or "(media)"
+    teks = re.sub(r"\S*(?:://|www\.|t\.me|wa\.me|\w\.[a-z]{2,})\S*|@\w+|\+?\d[\d\s.-]{7,}\d", "***", teks)
+    for k in g["kata"]:
+        teks = re.sub(rf"(?<!\w){re.escape(k)}(?!\w)", "***", teks)
+    pengirim = msg.sender_chat.title if msg.sender_chat else msg.from_user.full_name
+    return f"<blockquote><b>{esc(pengirim)}</b>\n{esc(teks[:80])}</blockquote>"
+
+
 async def tegur(ctx, msg, ids, judul, *baris):
     """Jadwalkan penghapusan, lalu balas pesan pelanggar."""
     ctx.job_queue.run_once(hapus_pesan, JEDA_HAPUS, data=(msg.chat_id, ids))
-    await msg.reply_text(kartu(judul, *baris, f"Pesan ini dihapus dalam {JEDA_HAPUS} detik."))
+    isi = kartu(judul, *baris, f"Pesan ini dihapus dalam {JEDA_HAPUS} detik.")
+    await msg.reply_text(kutipan(msg, grup(msg.chat_id)) + "\n" + isi)
 
 
 async def moderasi(update, ctx):

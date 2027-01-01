@@ -22,7 +22,14 @@ def kartu(judul, *baris):
 
 
 async def balas(update, judul, *baris):
-    await update.effective_chat.send_message(kartu(judul, *baris))
+    msg = update.effective_message
+    target = msg.reply_to_message
+    if not target or target.forum_topic_created:
+        target = msg
+    try:
+        await target.reply_text(kartu(judul, *baris))
+    except TelegramError:  # pesan target sudah terhapus
+        await update.effective_chat.send_message(kartu(judul, *baris))
 
 
 def isi_perintah(msg):

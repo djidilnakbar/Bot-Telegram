@@ -24,4 +24,7 @@ async def sematkan(update, ctx):
         await r.pin()
     else:
         return await bantuan(update, "pin")
-    await balas(update, "📌 BERHASIL", "Sematan diperbarui.")
+    if cmd == "pin":
+        await balas(update, "PESAN DISEMATKAN", "Pesan telah disematkan.")
+    else:
+        await balas(update, "SEMATAN DILEPAS", "Sematan telah diperbarui.")

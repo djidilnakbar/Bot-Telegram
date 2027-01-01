@@ -87,3 +87,8 @@
 ## Poin 13: Balas pesan pelanggar
 
 - Bot membalas pesan link/promosi/spam, lalu menghapusnya setelah 5 detik (`JEDA_HAPUS` di `app/config.py`).
+
+## Poin 14: Gaya balasan seperti screenshot
+
+- Semua perintah membalas pesan yang dituju; `/pin` menampilkan "PESAN DISEMATKAN".
+- Teguran pelanggaran memuat kotak kutipan yang disensor, karena kutipan asli Telegram hilang saat pesan dihapus.
