@@ -5,6 +5,7 @@ from datetime import datetime
 from telegram import ChatPermissions, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.error import BadRequest, TelegramError
 
+from app import jarak
 from app.config import OWNERS, TZ, log
 from app.database import data, grup, save
 from app.utils import zona, bantuan, balas, esc, kartu, owner, tandai_gagal
@@ -142,6 +143,8 @@ async def terapkan(bot, chat_id):
 
 async def cek_jadwal(ctx):
     for cid in list(data):
+        if cid not in jarak.simpanan["grup"]:
+            continue
         try:
             await terapkan(ctx.bot, int(cid))
         except Exception as e:  # satu grup gagal tidak menghentikan grup lain

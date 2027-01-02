@@ -6,6 +6,7 @@ from telegram import ForceReply, InlineKeyboardButton as Btn, InlineKeyboardMark
 from telegram.error import TelegramError
 
 from app import jarak
+from app.handlers import channel as kanal
 from app.config import OWNERS, ROOT
 from app.database import grup, save
 from app.panduan import IKON, KATEGORI, PANDUAN
@@ -18,16 +19,17 @@ TIDAK_ADA = "Fitur ini sudah tidak tersedia. Silakan kirim /menu."
 
 # tombol yang langsung menjalankan perintah
 LANGSUNG = {
-    "grup": "🎯 Pilih Grup",
     "buka": "🔓 Buka Grup", "tutup": "🔒 Tutup Grup",
     "unpin": "📍 Lepas Sematan", "unpinall": "🧷 Lepas Semua",
-    "hapussemua": "🗑 Hapus Semua", "catatan": "🗒 Daftar Catatan",
+    "hapussemua": "🗑 Hapus Semua", 
+    "unpinchannel": "📍 Lepas Sematan",
+    "hapussemuapost": "🗑 Hapus Semua", "catatan": "🗒 Daftar Catatan",
+    "antrian": "📑 Antrian", "infochannel": "📈 Info Channel",
 }
 SAKLAR = {"sambut": "Sambutan"}
 # tombol yang meminta isian: (label, petunjuk)
 ISIAN = {
     "balas": ("↩️ Balas via Tautan", "Tempel tautan pesan (Salin Tautan). Isi balasan boleh langsung ditulis setelahnya."),
-    "tambahgrup": ("🔗 Daftarkan Grup", "Tautan salah satu pesan grup (Salin Tautan), @username grup, atau ID grup."),
     "jadwal": (f"⏰ Jadwal {zona()}", f"Silakan tentukan jam buka dan tutup dalam {zona()}.\nContoh: 07:00 - 23:00 {zona()}"),
     "pengumuman": ("📢 Pengumuman", "Isi pengumuman."),
     "hapus": ("🔢 Hapus Sejumlah", "Jumlah pesan yang dihapus, contoh: 20"),
@@ -37,6 +39,17 @@ ISIAN = {
     "kick": ("🚪 Keluarkan", "@username atau ID anggota."),
     "mute": ("🔇 Bisukan", "@username atau ID, lalu durasi. Contoh: @budi 10m"),
     "unmute": ("🔊 Cabut Bisu", "@username atau ID anggota."),
+    "post": ("📝 Posting", "Kirim isi posting (teks, foto, atau video)."),
+    "postpin": ("📌 Post + Sematkan", "Kirim isi posting (teks, foto, atau video)."),
+    "hapuspost": ("🔢 Hapus Posting", "Jumlah posting yang dihapus, contoh: 5"),
+    "jadwalpost": (f"🗓 Jadwalkan {zona()}", f"Silakan ketik waktu ({zona()}) lalu isi posting, tanpa perintah.\n\n"
+                   f"Hari ini/besok: 20:00 {zona()} Selamat malam.\n"
+                   f"Tanggal tertentu: 25/01 08:00 {zona()} Informasi penting."),
+    "batalpost": ("✖️ Batal Jadwal", "Nomor jadwal, contoh: 1"),
+    "editpost": ("✏️ Edit Posting", "Nomor atau tautan posting, lalu teks baru."),
+    "polling": ("📊 Polling", "Pertanyaan | Pilihan 1 | Pilihan 2"),
+    "tandatangan": ("✍️ Tanda Tangan", "Teks penutup, atau off untuk mematikan."),
+    "sambutchannel": ("👋 Sapaan Channel", "on atau off"),
     "simpan": ("💾 Simpan Catatan", "Judul lalu isi, contoh: aturan Dilarang spam."),
     "lihat": ("🔍 Baca Catatan", "Judul catatan."),
     "hapuscatatan": ("❌ Hapus Catatan", "Judul catatan."),
@@ -46,8 +59,10 @@ ISIAN = {
 BALASAN = {"pin": "📌 Sematkan", "purge": "🧹 Bersihkan"}
 KHUSUS_GRUP = ("jadwal", "pengumuman", "hapus", "hapususer",
                "ban", "unban", "kick", "mute", "unmute")
-KHUSUS_PRIBADI = ("balas", "tambahgrup")
-CONTOH = {"jadwal": f"07:00 - 23:00 {zona()}"}  # teks bayangan kolom ketik
+KHUSUS_PRIBADI = ("balas", "post", "postpin", "hapuspost", "jadwalpost", "batalpost",
+                  "editpost", "polling", "tandatangan", "sambutchannel")
+SALIN = ("post", "postpin")  # isian disalin utuh, termasuk media dan format
+CONTOH = {"jadwalpost": f"20:00 {zona()} Selamat malam", "jadwal": f"07:00 - 23:00 {zona()}"}  # teks bayangan kolom ketik
 TANDA = "silakan balas pesan ini"
 MAKS_ISIAN = 200
 
@@ -82,7 +97,7 @@ def _baris(*pasangan):
     return InlineKeyboardMarkup([[Btn(t, callback_data=d) for t, d in baris] for baris in pasangan])
 
 
-GRUP = ("👥 Grup", "m:grup")
+GRUP, CHANNEL = ("👥 Grup", "m:grup"), ("📢 Channel", "m:channel")
 MODERASI, BERSIH = ("🔨 Moderasi", "m:mod"), ("🗑 Hapus Pesan", "m:bersih")
 KELUAR, BALAS = ("🚪 Anti Keluar", "b:panel"), ("↩️ Balas Tautan", "m:balas")
 DAGET, ALAT = ("🎁 Daget", "d:panel"), ("🧰 Alat", "m:alat")
@@ -90,10 +105,11 @@ SEMUA = ("📋 Semua Menu", "m:semua")
 
 # tiap baris berisi pasangan sejenis: ruang, penertiban, perlindungan, layanan, navigasi
 UTAMA = _baris(
-    [GRUP, MODERASI],
-    [BERSIH, KELUAR],
-    [BALAS, DAGET],
-    [ALAT, SEMUA],
+    [GRUP, CHANNEL],
+    [MODERASI, BERSIH],
+    [KELUAR, BALAS],
+    [DAGET, ALAT],
+    [SEMUA],
 )
 # di grup: tanpa fitur chat pribadi, karena perintah otomatis berlaku untuk grup itu
 UTAMA_GRUP = _baris(
@@ -104,10 +120,13 @@ UTAMA_GRUP = _baris(
 
 # susunan tombol tiap kategori: satu tuple = satu baris, berisi pasangan yang sejenis
 SUSUNAN = {
-    "grup": [("grup", "tambahgrup"), ("buka", "tutup"), ("jadwal", "jadwal:off"), ("sambut", "pengumuman"), ("pin", "unpin"), ("unpinall",)],
+    "grup": [("buka", "tutup"), ("jadwal", "jadwal:off"), ("sambut", "pengumuman"), ("pin", "unpin"), ("unpinall",)],
     "mod": [("ban", "unban"), ("mute", "unmute"), ("kick",)],
     "bersih": [("hapus", "hapususer"), ("purge", "hapussemua")],
     "alat": [("simpan", "lihat"), ("catatan", "hapuscatatan"), ("hitung",)],
+    "channel": [("infochannel",), ("post", "postpin"),
+                ("jadwalpost", "antrian"), ("editpost", "batalpost"), ("polling", "tandatangan"),
+                ("sambutchannel", "unpinchannel"), ("hapuspost", "hapussemuapost")],
 }
 
 
@@ -116,9 +135,7 @@ def beranda(chat):
 
 
 def daftar_perintah(kunci, chat):
-    # pemilihan grup hanya relevan di chat pribadi
-    awal = ["grup", "tambahgrup"] if kunci == "grup" and chat.type == "private" else []
-    return awal + KATEGORI[kunci][1]
+    return KATEGORI[kunci][1]
 
 
 def tombol(kunci, chat):
@@ -136,6 +153,15 @@ def tombol(kunci, chat):
             else:
                 satu[cmd] = Btn(f"⚪ {IKON[cmd]} {SAKLAR[cmd]}", callback_data=f"x:{cmd}")
             continue
+        if cmd == "sambutchannel" and chat.type == "private":
+            cid = kanal.aktif(chat.id)
+            if cid:
+                nyala = str(cid) not in kanal.data.get("sapa_mati", [])
+                satu[cmd] = (Btn(f"{'🟢' if nyala else '🔴'} 👋 Sapaan Channel",
+                                callback_data=f"x:{cmd}:{'off' if nyala else 'on'}"))
+            else:  # belum ada channel yang dipilih
+                satu[cmd] = Btn("⚪ 👋 Sapaan Channel", callback_data=f"x:{cmd}")
+            continue
         label = LANGSUNG.get(cmd) or BALASAN.get(cmd) or ISIAN[cmd][0]
         satu[cmd] = Btn(label, callback_data=f"x:{cmd}")
         if cmd == "jadwal":
@@ -148,14 +174,26 @@ def tombol(kunci, chat):
     return InlineKeyboardMarkup(baris)
 
 
+def status_sapaan(uid):
+    """Ringkasan di atas menu Channel: channel aktif dan keadaan sapaannya."""
+    cid = kanal.aktif(uid)
+    if not cid:
+        return ("📢 Channel: <b>belum terhubung</b>\n"
+                "👋 Sapaan: ⚪ jadikan bot admin channel")
+    nyala = str(cid) not in kanal.data.get("sapa_mati", [])
+    return (f"📢 Channel: <b>{kanal.judul(cid)}</b>\n"
+            f"👋 Sapaan: {'🟢 <b>AKTIF</b>' if nyala else '🔴 <b>NONAKTIF</b>'}")
+
+
 def halaman(kunci, chat):
     if kunci in KATEGORI:
-        return kartu(KATEGORI[kunci][0], *map(blok, daftar_perintah(kunci, chat)),
+        status = [status_sapaan(chat.id)] if kunci == "channel" and chat.type == "private" else []
+        return kartu(KATEGORI[kunci][0], *status, *map(blok, daftar_perintah(kunci, chat)),
                      "<i>Tekan tombol di bawah untuk menjalankan perintah.</i>")
     if kunci == "semua":
         bagian = [f"<b>【 {judul} 】</b>\n" + "\n".join(f"{IKON.get(c, '▪️')} /{c}" for c in daftar_perintah(kat, chat))
                   for kat, (judul, _) in KATEGORI.items()
-                  if kat not in ("balas", "daget") or chat.type == "private"]
+                  if kat not in ("channel", "balas", "daget") or chat.type == "private"]
         return kartu("📋 DAFTAR SELURUH PERINTAH", *bagian)
     return kartu("🤖 PUSAT KENDALI GRUP", "Selamat datang di layanan pengelolaan grup.",
                  "Silakan pilih kategori di bawah ini.")
@@ -163,14 +201,12 @@ def halaman(kunci, chat):
 
 @owner
 async def menu(update, ctx):
-    if update.effective_chat.type != "private":
-        jarak.pulihkan(update.effective_chat)  # owner memanggil menu: grup pasti dikenali
     await update.effective_chat.send_message(halaman("beranda", update.effective_chat),
                                              reply_markup=beranda(update.effective_chat))
 
 
 async def _tampilkan(q, kunci, chat):
-    if kunci == "balas" and chat.type != "private":
+    if kunci in ("channel", "balas") and chat.type != "private":
         kunci = "beranda"  # tombol dari menu lama di grup
     try:
         await q.edit_message_text(halaman(kunci, chat), reply_markup=tombol(kunci, chat))
@@ -222,7 +258,7 @@ async def klik_perintah(update, ctx):
         return await q.answer("Menu sudah kedaluwarsa. Silakan kirim /menu.", show_alert=True)
     if cmd in ISIAN and not arg:  # cek tempatnya sebelum bertanya, agar isian tidak sia-sia
         if cmd in KHUSUS_GRUP and chat.type == "private" and not jarak.aktif(user.id):
-            return await q.answer("Pilih grup dulu lewat menu Grup > Pilih Grup atau /grup.", show_alert=True)
+            return await q.answer("Grup belum terhubung. Pastikan bot admin di grup.", show_alert=True)
         if cmd in KHUSUS_PRIBADI and chat.type != "private":
             return await q.answer("Fitur ini dijalankan lewat chat pribadi dengan bot.", show_alert=True)
     if cmd in ISIAN and not arg and chat.type != "private":
@@ -231,7 +267,7 @@ async def klik_perintah(update, ctx):
     if cmd in SAKLAR:
         gid = jarak.aktif(user.id) if chat.type == "private" else chat.id
         if not gid:
-            return await q.answer("Pilih grup dulu lewat menu Grup > Pilih Grup atau /grup.", show_alert=True)
+            return await q.answer("Grup belum terhubung. Pastikan bot admin di grup.", show_alert=True)
         if arg in (["on"], ["off"]):
             # cukup popup dan warna tombol berubah; tidak ada pesan baru
             grup(gid)[cmd] = arg == ["on"]
@@ -241,6 +277,20 @@ async def klik_perintah(update, ctx):
         else:
             await q.answer()
         return await _tampilkan(q, "grup", chat)
+    if cmd == "sambutchannel" and arg in (["on"], ["off"]) and chat.type == "private":
+        cid = kanal.aktif(user.id)
+        if cid:
+            mati = [c for c in kanal.data.get("sapa_mati", []) if c != str(cid)]
+            kanal.data["sapa_mati"] = mati + ([str(cid)] if arg == ["off"] else [])
+            kanal.simpan_data()
+            await q.answer(f"{'🟢' if arg == ['on'] else '🔴'} Sapaan Channel "
+                           f"{'diaktifkan' if arg == ['on'] else 'dinonaktifkan'}")
+            return await _tampilkan(q, "channel", chat)
+    if cmd == "sambutchannel" and not arg:  # tombol ⚪ atau menu lama
+        if not kanal.aktif(user.id):
+            return await q.answer("Channel belum terhubung. Pastikan bot admin di channel.", show_alert=True)
+        await q.answer()
+        return await _tampilkan(q, "channel", chat)  # segarkan agar tanda 🟢/🔴 tampil
     await q.answer()
     if cmd in ISIAN and not arg:
         topik = q.message.message_thread_id if q.message.is_topic_message else None
@@ -269,16 +319,18 @@ async def terima_isian(update, ctx):
         del antre[kunci]
         simpan_isian()
         return await msg.reply_text(kartu("ℹ️ INFORMASI", TIDAK_ADA))
-    if not msg.text:
+    if cmd in SALIN:
+        arg, balasan = "", msg
+    elif not msg.text:
         return await msg.reply_text(kartu("ℹ️ INFORMASI", "Mohon balas pertanyaan tadi dengan pesan teks."))
     else:
-        arg = msg.text.strip()
+        arg, balasan = msg.text.strip(), None
     # dikunci selama diproses agar satu isian tidak dijalankan dua kali
     simpanan = {k: v for k, v in antre.items() if v[2] == sesi}
     for k in simpanan:
         del antre[k]
     hasil = await jalankan(ctx.bot_data["perintah"], ctx, cmd, arg, msg, user, chat,
-                           None, msg.entities, dari_isian=True)
+                           balasan, msg.entities, dari_isian=True)
     if hasil.gagal:  # belum berhasil: pertanyaan tetap bisa dibalas lagi
         antre.update(simpanan)
         topik = msg.message_thread_id if msg.is_topic_message else None

@@ -16,7 +16,7 @@ from telegram.error import TelegramError
 from telegram.ext import filters
 
 from app.config import OWNERS, ROOT, log
-from app import jarak
+from app import otomatis
 from app.handlers.menu import Pesan
 from app.utils import balas, bantuan, esc, kartu, owner, tandai_gagal
 
@@ -111,7 +111,8 @@ async def cari_tujuan(bot, cocok):
     saya = await bot.get_chat_member(chat.id, bot.id)
     if saya.status in ("left", "kicked"):
         raise Ditolak("Bot belum menjadi anggota grup tersebut.")
-    jarak.daftarkan(chat)
+    if not otomatis.cocok(chat):
+        raise Ditolak("Bot ini khusus untuk grup yang sudah ditetapkan.")
     return {"cid": chat.id, "nomor": nomor, "judul": chat.title,
             "jenis": chat.type, "nama": chat.username,
             "topik": topik if getattr(chat, "is_forum", False) and topik > 1 else None}

@@ -640,26 +640,39 @@
 - Status: susunan tombol diuji di luar Telegram, belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
 
-## Poin 77: Kategori Channel dihapus total (2 Januari 2027)
+## Poin 77: Tanda hijau Sapaan Channel (2 Januari 2027)
 
-- Permintaan: hapus total kategori Channel, sangat profesional.
-- Dihapus: tombol Channel di menu utama, 16 perintah channel, jadwal posting, tanda tangan, /blokirchannel, file app/handlers/channel_pro.py.
-- Dipertahankan: sapaan otomatis pelanggan baru (on/off lewat Anti Keluar), blokir saat keluar untuk channel (lewat tombol), Daget Saluran.
-- Channel kini terdaftar otomatis saat owner menjadikan bot admin, dan terlepas bila status admin dicabut.
-- Menu utama: Grup | Moderasi, Hapus Pesan | Anti Keluar, Balas Tautan | Daget, Alat | Semua Menu.
-- Jadwal posting yang masih antre ikut dibuang saat bot dijalankan.
-- Perlu memulai ulang bot lalu kirim /menu.
-- Status: diuji dengan tiruan Telegram (impor, menu, daftar/lepas channel), belum diuji di Telegram asli.
+- Permintaan (dengan screenshot): saat sapaan aktif diberi tanda hijau, sangat profesional.
+- Penyebab menurut kode: tanda hanya muncul bila ada channel yang dipilih; di screenshot kemungkinan belum ada (atau bot masih versi lama).
+- Tombol kini selalu bertanda: 🟢 aktif, 🔴 nonaktif, ⚪ channel belum dipilih.
+- Menu Channel menampilkan nama channel aktif dan status sapaan di bagian atas.
+- Daftar channel diberi tombol "Menu Channel" agar langsung kembali setelah memilih.
+- Diubah: app/handlers/menu.py, app/handlers/channel.py.
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
 
-## Poin 78: Seluruh fitur channel dihapus (2 Januari 2027)
+## Poin 78: Grup dan channel terdeteksi otomatis (2 Januari 2027)
 
-- Permintaan: hapus total kategori Channel.
-- Dihapus juga sisa dari Poin 77: sapaan channel, blokir saat keluar untuk channel, panel /menu di channel, Daget Saluran dan Grup + Saluran.
-- Daget kini hanya untuk grup; menu Daget langsung menampilkan Buat dan Daftar. Data daget lama disesuaikan ke grup.
-- File dihapus: app/handlers/channel.py (pencatatan grup pindah ke grup.py).
-- Bot mengabaikan channel walaupun masih menjadi admin di sana.
-- Menggantikan Poin 31-33 dan 77 yang berkaitan dengan channel.
-- Perlu memulai ulang bot lalu kirim /menu.
-- Status: diuji dengan tiruan Telegram, belum diuji di Telegram asli.
+- Permintaan: tanpa tambah/pilih grup atau channel, sangat profesional. Grup: https://t.me/disiniadajob, channel: https://t.me/zzhaaaw.
+- Menggantikan Poin 49 (dulu tanpa centang otomatis).
+- Bot mendeteksi saat dimasukkan/dijadikan admin, saat ada pesan/posting, dan saat mulai (AUTO_CHAT; bawaan dua alamat di atas).
+- Yang baru terdeteksi langsung aktif; owner diberi tahu lewat chat pribadi.
+- Hanya tempat yang adminnya owner yang dipilih otomatis (grup orang lain tidak).
+- Tombol Tambah/Daftarkan hilang bila sudah ada; tombol Pilih muncul hanya bila lebih dari satu. Perintah lama tetap bisa diketik.
+- Bot dikeluarkan: otomatis dihapus dari daftar. Yang sengaja dilepas tidak terdeteksi lagi.
+- Syarat: bot admin di channel dan grup; owner admin di keduanya.
+- File baru: app/otomatis.py. Diubah: main.py, config.py, jarak.py, channel.py, menu.py.
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 79: Khusus satu grup dan satu channel (2 Januari 2027)
+
+- Permintaan: hilangkan tambah/pilih grup dan channel; bot hanya untuk 2 tempat itu, sangat profesional.
+- Grup @disiniadajob dan channel @zzhaaaw (bisa diubah: TARGET_GRUP, TARGET_CHANNEL di .env). Grup/channel lain diabaikan.
+- Dihapus: /grup, /tambahgrup, /channel, /tambahchannel, /lepaschannel, tombol pilih/daftar, Hapus Grup, app/handlers/grup.py.
+- Anti Keluar di chat pribadi: grup dan channel dalam satu panel.
+- Daget: tujuan terisi otomatis, tanpa centang tujuan.
+- Menggantikan AUTO_CHAT dan pemilihan pada Poin 78.
+- Username publik jangan diganti tanpa memperbarui pengaturan. Bot harus admin di keduanya.
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

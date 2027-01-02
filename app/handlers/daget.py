@@ -1,12 +1,12 @@
 """Daget (DANA Kaget): dibuat dan dikelola owner sepenuhnya dari chat pribadi.
 
 Bot tidak membuat atau memegang saldo. Link DANA Kaget dibuat di aplikasi DANA,
-lalu bot membagikannya ke grup sebagai kartu bertombol klaim.
+lalu bot membagikannya ke grup/saluran sebagai kartu bertombol klaim.
 """
 import json
 import re
 import time
-from datetime import datetime, timedelta
+from datetime import datetime
 from urllib.parse import urlsplit
 
 from telegram import ForceReply, InlineKeyboardButton as Btn, InlineKeyboardMarkup, LinkPreviewOptions
@@ -15,7 +15,9 @@ from telegram.ext import filters
 
 from app import jarak
 from app.config import OWNERS, ROOT, TZ, log
+from app.handlers import channel as kanal
 from app.handlers.balas import alasan as alasan_telegram
+from app.handlers.channel_pro import BATAS_TELAT, RE_WAKTU, waktu_kirim
 from app.utils import balas, esc, isi_perintah, kartu, owner, zona
 
 BERKAS = ROOT / "daget.json"
@@ -23,9 +25,6 @@ MASA_AKTIF = 24 * 3600  # link DANA Kaget berlaku paling lama 24 jam
 MAKS_PESAN = 500
 MAKS_RIWAYAT = 30
 MAKS_TANYA = 50
-BATAS_TELAT = 3600  # detik; jadwal yang terlewat lebih lama tidak dikirim
-RE_WAKTU = re.compile(r"\s*(?:(\d{1,2})/(\d{1,2})\s+)?(\d{1,2})[:.](\d{2})"
-                      rf"(?:\s*{datetime.now(TZ).tzname()}\b)?(?:\s+|$)", re.I)
 
 # pesan yang hanya berisi/diawali link DANA, ditempel tanpa perintah
 SARING_DANA = (filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE & filters.TEXT
@@ -33,7 +32,8 @@ SARING_DANA = (filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE & filters.T
                & filters.Regex(re.compile(r"^\s*https://link\.dana\.id/", re.I)))
 SARING_JAWAB = (filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE & filters.TEXT
                 & filters.REPLY & ~filters.COMMAND)
-JENIS = {"grup": ("👥", "Grup")}
+JENIS = {"grup": ("👥", "Grup"), "saluran": ("📢", "Saluran"),
+         "keduanya": ("🎯", "Grup + Saluran")}
 PENANDA = "Jawab dengan membalas pesan ini"
 TANPA_PRATINJAU = LinkPreviewOptions(is_disabled=True)
 STATUS = {"draf": "📝 Draf", "jadwal": "⏰ Terjadwal", "mengirim": "📤 Mengirim",
@@ -46,12 +46,6 @@ except FileNotFoundError:
 data.setdefault("nomor", 0)
 data.setdefault("daget", {})  # nomor -> rincian
 data.setdefault("tanya", {})  # "chat:pesan" -> [uid, jenis, nomor]
-for _d in data["daget"].values():  # data lama: tujuan kini hanya grup
-    _d["jenis"] = "grup"
-    if _d["status"] in ("draf", "jadwal"):
-        _d["tujuan"] = [c for c in _d["tujuan"] if c in jarak.simpanan["grup"]]
-        if _d["status"] == "jadwal" and not _d["tujuan"]:
-            _d["status"], _d["waktu"] = "draf", None
 
 
 def simpan():
@@ -82,34 +76,29 @@ def samarkan(link):
     return f"link.dana.id{urlsplit(link).path}?••••{link[-4:]}"
 
 
-def waktu_kirim(cocok, sekarang):
-    hari, bulan, jam, menit = cocok.groups()
-    t = sekarang.replace(hour=int(jam), minute=int(menit), second=0, microsecond=0)
-    if hari:
-        t = t.replace(month=int(bulan), day=int(hari))
-        return t.replace(year=t.year + 1) if t <= sekarang else t
-    return t + timedelta(days=1) if t <= sekarang else t
+def per_jenis():
+    """Tujuan terdaftar, dipisah: grup dan saluran."""
+    return {"grup": list(jarak.simpanan["grup"]), "saluran": list(kanal.data["channel"])}
 
 
-def tombol_daftarkan():
-    return Btn("🔗 Daftarkan Grup", callback_data="x:tambahgrup")
+def bagian(jenis):
+    """Kelompok tujuan yang dicakup satu jenis daget."""
+    return ["grup", "saluran"] if jenis == "keduanya" else [jenis]
 
 
-def pilihan_tujuan(no, d):
-    """Tombol grup tujuan untuk draf."""
-    ids, nama = list(jarak.simpanan["grup"]), daftar_tujuan()
-    if not ids:
-        return [[tombol_daftarkan()]]
-    tombol = [[Btn(("✅ " if c in d["tujuan"] else "⬜ ") + nama[c], callback_data=f"d:tujuan:{no}:{c}")]
-              for c in ids]
-    if len(ids) > 1:
-        kata = "Lepas" if all(c in d["tujuan"] for c in ids) else "Pilih"
-        tombol.append([Btn(f"☑️ {kata} Semua Grup", callback_data=f"d:semua:{no}:grup")])
-    return tombol
+def boleh(jenis):
+    return [c for k in bagian(jenis) for c in per_jenis()[k]]
+
+
+def belum_lengkap(d):
+    """Daget Grup + Saluran wajib memiliki tujuan dari kedua kelompok."""
+    return any(not set(d["tujuan"]) & set(per_jenis()[k]) for k in bagian(d["jenis"]))
 
 
 def daftar_tujuan():
-    return {c: f"👥 {jarak.label(c)}" for c in jarak.simpanan["grup"]}
+    hasil = {c: f"👥 {jarak.label(c)}" for c in jarak.simpanan["grup"]}
+    hasil.update({c: f"📢 {t}" for c, t in kanal.data["channel"].items()})
+    return hasil
 
 
 def jam(t):
@@ -120,11 +109,11 @@ def kembar(link, jenis, kecuali=None):
     """Nomor daget aktif dengan link yang sama di jenis yang sama, bila ada."""
     for no, d in data["daget"].items():
         if (no != kecuali and d["link"] == link and d["status"] != "selesai"
-                and (jenis is None or d.get("jenis") == jenis)):
+                and (jenis in (None, "keduanya") or d.get("jenis") in (None, "keduanya", jenis))):
             return no
 
 
-def buat(uid, isi, jenis="grup"):
+def buat(uid, isi, jenis=None):
     """Buat draf dari 'link [pesan]'. Mengembalikan (nomor, None) atau (None, alasan)."""
     bagian = isi.split(maxsplit=1)
     link = periksa_link(bagian[0]) if bagian else None
@@ -140,7 +129,7 @@ def buat(uid, isi, jenis="grup"):
     data["nomor"] += 1
     no = str(data["nomor"])
     data["daget"][no] = {"uid": uid, "link": link, "pesan": pesan, "dibuat": time.time(),
-                         "status": "draf", "jenis": jenis, "tujuan": [], "pin": True, "waktu": None, "terkirim": []}
+                         "status": "draf", "jenis": jenis, "tujuan": boleh(jenis) if jenis else [], "pin": True, "waktu": None, "terkirim": []}
     simpan()
     return no, None
 
@@ -153,19 +142,37 @@ def _hitung(jenis):
 
 def panel():
     from app.handlers import daget_hapus  # diimpor di sini agar tidak saling mengimpor
-    n = _hitung("grup")
+    baris = []
+    for jenis, (ikon, judul) in JENIS.items():
+        n = _hitung(jenis)
+        baris.append(f"{ikon} <b>{judul}</b>\n🟢 Tayang: {n['tayang']} • ⏰ Terjadwal: {n['jadwal']} • 📝 Draf: {n['draf']}")
     return kartu(
-        "🎁 PUSAT DAGET", "Kelola pembagian DANA Kaget ke grup.",
-        f"Grup terdaftar: <b>{len(jarak.simpanan['grup'])}</b>\n🟢 Tayang: <b>{n['tayang']}</b>\n"
-        f"⏰ Terjadwal: <b>{n['jadwal']}</b>\n📝 Draf: <b>{n['draf']}</b>",
+        "🎁 PUSAT DAGET", "Pilih tempat pembagian DANA Kaget.", *baris,
         "<i>Anda juga dapat langsung menempel link DANA Kaget di sini.</i>"
     ), InlineKeyboardMarkup([
-        [Btn("➕ Buat Daget", callback_data="d:baru:grup")],
-        [Btn("📋 Daftar Daget", callback_data="d:daftar:grup")],
-        [tombol_daftarkan()],
+        [Btn("👥 Daget Grup", callback_data="d:menu:grup")],
+        [Btn("📢 Daget Saluran", callback_data="d:menu:saluran")],
+        [Btn("🎯 Daget Grup + Saluran", callback_data="d:menu:keduanya")],
         *([[Btn("🧹 Bersihkan Daftar Daget", callback_data="dm:pilih:semua")]]
           if daget_hapus.bisa_dihapus("semua") else []),
         [Btn("⬅️ Beranda", callback_data="m:beranda")]])
+
+
+def panel_jenis(jenis):
+    ikon, judul = JENIS[jenis]
+    n = _hitung(jenis)
+    terdaftar = "\n".join(f"Terdaftar {k}: <b>{len(per_jenis()[k])}</b>" for k in bagian(jenis))
+    uraian = ("Satu DANA Kaget untuk grup dan saluran sekaligus." if jenis == "keduanya"
+              else f"Kelola DANA Kaget khusus {judul.lower()}.")
+    return kartu(
+        f"{ikon} DAGET {judul.upper()}",
+        uraian,
+        f"{terdaftar}\n🟢 Tayang: <b>{n['tayang']}</b>\n"
+        f"⏰ Terjadwal: <b>{n['jadwal']}</b>\n📝 Draf: <b>{n['draf']}</b>"
+    ), InlineKeyboardMarkup([
+        [Btn(f"➕ Buat Daget {judul}", callback_data=f"d:baru:{jenis}")],
+        [Btn(f"📋 Daftar Daget {judul}", callback_data=f"d:daftar:{jenis}")],
+        [Btn("⬅️ Kembali", callback_data="d:panel")]])
 
 
 def halaman_daftar(jenis):
@@ -176,7 +183,7 @@ def halaman_daftar(jenis):
     tombol = [[Btn(f"{STATUS[d['status']]} • #{no} • {datetime.fromtimestamp(d['dibuat'], TZ):%d/%m %H:%M} {zona()}",
                    callback_data=f"d:lihat:{no}")] for no, d in urut]
     tombol += daget_hapus.tombol_hapus(jenis)
-    tombol.append([Btn("⬅️ Kembali", callback_data="d:panel")])
+    tombol.append([Btn("⬅️ Kembali", callback_data=f"d:menu:{jenis}")])
     return kartu(f"{ikon} DAFTAR DAGET {judul.upper()}", "Pilih daget untuk melihat rinciannya." if urut
                  else "Belum ada daget."), InlineKeyboardMarkup(tombol)
 
@@ -187,11 +194,17 @@ def rincian(no):
     baris = [f"Status: <b>{STATUS[d['status']]}</b>\n🔗 <code>{esc(samarkan(d['link']))}</code>",
              f"<blockquote>{esc(d['pesan'])}</blockquote>" if d["pesan"] else "<i>Tanpa pesan pengantar.</i>"]
     tombol, jenis = [], d.get("jenis")
-    if d["status"] == "draf":
-        tombol = pilihan_tujuan(no, d)
-        baris.append(f"📍 <b>Grup terpilih:</b> {len(d['tujuan'])} dari {len(jarak.simpanan['grup'])}")
-        baris.append("Pilih grup, lalu tekan <b>Kirim</b>.\n"
-                     "<i>Bot harus menjadi admin di tujuan. Baru mendaftarkan? Tekan Muat Ulang.</i>")
+    if d["status"] == "draf" and not jenis:
+        baris.append("📍 <b>Daget ini untuk grup, saluran, atau keduanya?</b>")
+        tombol = [[Btn("👥 Untuk Grup", callback_data=f"d:jenis:{no}:grup")],
+                  [Btn("📢 Untuk Saluran", callback_data=f"d:jenis:{no}:saluran")],
+                  [Btn("🎯 Untuk Keduanya", callback_data=f"d:jenis:{no}:keduanya")],
+                  [Btn("🗑 Hapus Draf", callback_data=f"d:buang:{no}")]]
+    elif d["status"] == "draf":
+        d["tujuan"] = boleh(jenis)  # tujuan otomatis: grup dan/atau channel bot ini
+        nama_tujuan = "\n".join(f"▪️ {esc(nama[c])}" for c in d["tujuan"]) or "Belum terhubung."
+        baris.append(f"📍 <b>Tujuan</b>\n{nama_tujuan}")
+        baris.append("Tekan <b>Kirim Sekarang</b> atau <b>Jadwalkan</b>.")
         tombol += [
             [Btn(f"{'🟢' if d['pin'] else '🔴'} 📌 Sematkan", callback_data=f"d:pin:{no}"),
              Btn("✏️ Pesan", callback_data=f"d:pesan:{no}")],
@@ -209,11 +222,12 @@ def rincian(no):
             baris.append("<i>Bila kuota sudah habis, tekan Tandai Habis agar tombol klaim ditutup.</i>")
             tombol = [[Btn("🏁 Tandai Habis", callback_data=f"d:habis:{no}")],
                       [Btn("🗑 Tarik dari Semua Tujuan", callback_data=f"d:tarik:{no}")]]
-    tombol.append([Btn("⬅️ Kembali", callback_data="d:daftar:grup")])
-    return kartu(f"🎁 DAGET #{no}", *baris), InlineKeyboardMarkup(tombol)
+    tombol.append([Btn("⬅️ Kembali", callback_data=f"d:daftar:{jenis}" if jenis else "d:panel")])
+    judul = f" {JENIS[jenis][1].upper()}" if jenis else ""
+    return kartu(f"🎁 DAGET{judul} #{no}", *baris), InlineKeyboardMarkup(tombol)
 
 
-# ── Kartu di grup ───────────────────────────────────────────
+# ── Kartu di grup / channel ───────────────────────────────────────────
 def kartu_publik(d):
     baris = [f"<blockquote>{esc(d['pesan'])}</blockquote>"] if d["pesan"] else []
     baris += ["⚡ <b>Siapa cepat, dia dapat.</b>\nKuota penerima terbatas.",
@@ -300,7 +314,7 @@ async def tarik(bot, no):
 
 
 # ── Perintah, tempelan link, dan jawaban ──────────────────────────────
-async def _tampil_baru(chat, uid, isi, jenis="grup"):
+async def _tampil_baru(chat, uid, isi, jenis=None):
     no, tolak = buat(uid, isi, jenis)
     if tolak:
         return await chat.send_message(kartu("❌ DAGET BELUM DIBUAT", tolak))
@@ -380,7 +394,7 @@ async def jawab(update, ctx):
             return await balas(update, "ℹ️ MELEWATI MASA BERLAKU",
                                f"Waktu kirim harus sebelum <b>{jam(d['dibuat'] + MASA_AKTIF)}</b>.")
         if not d["tujuan"]:
-            return await balas(update, "ℹ️ TUJUAN BELUM DIPILIH", "Pilih tujuan pada draf terlebih dahulu.")
+            return await balas(update, "ℹ️ TUJUAN BELUM TERHUBUNG", "Pastikan bot admin di grup dan channel.")
         d["waktu"], d["status"] = t, "jadwal"
     data["tanya"].pop(kunci)
     simpan()
@@ -398,8 +412,7 @@ async def _edit(q, teks, tombol):
 
 
 # tindakan -> status yang diperbolehkan
-SYARAT = {"tujuan": "draf", "pin": "draf", "pesan": "draf", "kirim": "draf", "jadwal": "draf",
-          "semua": "draf",
+SYARAT = {"jenis": "draf", "pin": "draf", "pesan": "draf", "kirim": "draf", "jadwal": "draf",
           "buang": "draf", "batal": "jadwal", "habis": "tayang", "tarik": "tayang"}
 
 
@@ -415,17 +428,18 @@ async def klik_daget(update, ctx):
         if aksi == "panel":
             await q.answer()
             return await _edit(q, *panel())
-        if aksi == "daftar" and arg[:1] == ["grup"]:
+        if aksi in ("menu", "daftar"):
             await q.answer()
-            return await _edit(q, *halaman_daftar("grup"))
-        if aksi == "baru" and arg[:1] == ["grup"]:
+            if not arg or arg[0] not in JENIS:  # tombol dari versi lama
+                return await _edit(q, *panel())
+            return await _edit(q, *(panel_jenis if aksi == "menu" else halaman_daftar)(arg[0]))
+        if aksi == "baru":
             await q.answer()
-            return await _tanya(chat, uid, "baru", "grup", "➕ BUAT DAGET",
+            if not arg or arg[0] not in JENIS:
+                return await _edit(q, *panel())
+            return await _tanya(chat, uid, "baru", arg[0], f"➕ BUAT DAGET {JENIS[arg[0]][1].upper()}",
                                 "Tempel link DANA Kaget. Pesan pengantar boleh ditulis setelahnya.",
                                 "https://link.dana.id/…")
-        if aksi in ("menu", "daftar", "baru"):  # tombol dari versi lama
-            await q.answer()
-            return await _edit(q, *panel())
         no = arg[0]
         d = data["daget"].get(no)
         if not d:
@@ -433,19 +447,24 @@ async def klik_daget(update, ctx):
         if aksi in SYARAT and d["status"] != SYARAT[aksi]:
             await q.answer("Status daget sudah berubah.", show_alert=True)
             return await _edit(q, *rincian(no))
-        if aksi == "semua":
-            ids = list(jarak.simpanan["grup"])
-            lengkap = all(c in d["tujuan"] for c in ids)
-            d["tujuan"] = [] if lengkap else ids
+        if aksi == "jenis" and arg[1] in JENIS:
+            ada = kembar(d["link"], arg[1], kecuali=no)
+            if ada:
+                return await q.answer(f"Link ini sudah terdaftar sebagai Daget #{ada}.", show_alert=True)
+            d["jenis"], d["tujuan"] = arg[1], boleh(arg[1])
+        jenis = d.get("jenis")
+        if aksi in ("kirim", "jadwal") and not jenis:
+            await q.answer("Pilih dulu: untuk grup, saluran, atau keduanya.", show_alert=True)
+            return await _edit(q, *rincian(no))
         if aksi in ("kirim", "jadwal"):
+            d["tujuan"] = boleh(jenis)
             if not d["tujuan"]:
-                return await q.answer("Pilih minimal satu tujuan.", show_alert=True)
+                return await q.answer("Tujuan belum terhubung.", show_alert=True)
+            if belum_lengkap(d):
+                return await q.answer("Grup dan saluran harus terhubung.", show_alert=True)
             if time.time() >= d["dibuat"] + MASA_AKTIF:
                 return await q.answer("Link sudah melewati 24 jam. Buat DANA Kaget baru.", show_alert=True)
-        if aksi == "tujuan" and arg[1] in jarak.simpanan["grup"]:
-            d["tujuan"] = [c for c in d["tujuan"] if c != arg[1]] if arg[1] in d["tujuan"] \
-                else d["tujuan"] + [arg[1]]
-        elif aksi == "pin":
+        if aksi == "pin":
             d["pin"] = not d["pin"]
         elif aksi == "pesan":
             await q.answer()
@@ -469,7 +488,7 @@ async def klik_daget(update, ctx):
             del data["daget"][no]
             simpan()
             await q.answer("🗑 Draf dihapus")
-            return await _edit(q, *halaman_daftar("grup"))
+            return await _edit(q, *(halaman_daftar(jenis) if jenis else panel()))
         elif aksi in ("habis", "tarik"):
             await q.answer("⏳ Diproses…")
             gagal = await (akhiri(ctx.bot, no, "Kuota telah habis diklaim.") if aksi == "habis"

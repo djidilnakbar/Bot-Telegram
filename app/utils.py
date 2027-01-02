@@ -79,7 +79,7 @@ def owner(func=None, *, hanya_grup=False, ikut_grup=False):
                     if hanya_grup and cmd in jarak.HANYA_DI_GRUP:
                         return await balas(update, "ℹ️ INFORMASI", "Perintah ini dijalankan langsung di dalam grup.")
                     if hanya_grup and not cid:
-                        return await balas(update, "ℹ️ GRUP BELUM DIPILIH", "Kirim /grup lalu pilih grupnya.")
+                        return await balas(update, "ℹ️ GRUP BELUM TERHUBUNG", "Pastikan bot sudah menjadi admin grup.")
                     if cid:
                         tujuan = await jarak.alihkan(update, ctx, cmd, cid)
                 await f(tujuan, ctx)
