@@ -3,6 +3,7 @@ import re
 
 from telegram.error import TelegramError
 
+from app.config import OWNERS
 from app import jarak
 from app.utils import balas, bantuan, esc, kartu, owner, tandai_gagal
 
@@ -71,3 +72,14 @@ async def tambah_grup(update, ctx):
                else "⚠️ Bot belum menjadi admin, sehingga moderasi belum dapat berjalan.")
     await balas(update, "✅ GRUP TERDAFTAR", f"<b>{esc(chat.title)}</b>", catatan,
                 "Buka /grup lalu tekan nama grup untuk memilihnya.")
+
+
+async def status_bot(update, ctx):
+    """Catat grup saat bot dimasukkan."""
+    cm = update.my_chat_member
+    if (cm.chat.type != "channel" and cm.old_chat_member.status in ("left", "kicked")
+            and cm.new_chat_member.status in ("member", "administrator")):
+        if cm.from_user.id in OWNERS:  # owner memasukkan bot: masuk daftar lagi
+            jarak.pulihkan(cm.chat)
+        else:
+            jarak.daftarkan(cm.chat)

@@ -10,7 +10,7 @@ Bot pengelola grup berbasis Python (`python-telegram-bot`).
 - 🔨 Ban, kick, dan bisukan
 - 🗑 Hapus pesan: satuan, sejumlah, sejak pesan tertentu, per anggota, atau semua
 - 🧰 Catatan dan kalkulator
-- 🎁 Daget (DANA Kaget) ke grup/saluran, dikelola dari chat pribadi: `/daget` (daftar bisa dihapus sekaligus)
+- 🎁 Daget (DANA Kaget) ke grup, dikelola dari chat pribadi: `/daget` (daftar bisa dihapus sekaligus)
 
 ## 🚀 Instalasi (Termux)
 
@@ -62,34 +62,16 @@ Jangan pernah mengunggah file `.env`.
 
 `make install`, `make run`, `make update`
 
-## Channel
-
-1. Jadikan bot admin channel (kirim, edit, dan hapus pesan).
-2. Di chat pribadi bot: `/tambahchannel @namachannel` (otomatis bila owner yang menambahkan saat bot aktif).
-3. `/post`, `/postpin`, `/unpinchannel`, `/hapuspost 5`, `/hapussemuapost`.
-
-Fitur moderasi anggota berlaku di grup, termasuk grup diskusi yang tertaut dengan channel.
-
-### Fitur lanjutan channel
-
-- `/jadwalpost [hari/bulan] jam:menit isi`, `/antrian`, `/batalpost nomor`
-- `/editpost nomor teks`, `/polling tanya | a | b`
-- `/tandatangan teks|off`, `/infochannel`
-- `/sambutchannel on|off`: sapaan pelanggan baru (bawaan aktif, senyap, hanya sapaan terbaru disimpan).
-- Tombol tautan: tambahkan baris `tombol: Label - https://alamat` pada isi posting.
-
-Jadwal yang terlewat lebih dari 1 jam (bot mati) tidak dikirim dan dilaporkan ke owner.
-
 ## 🚪 Blokir Saat Keluar
 
 Menu **Blokir Saat Keluar** atau `/terblokir`. Bawaan nonaktif.
 
-- Grup: `/blokirkeluar on|off`. Channel (chat pribadi): `/blokirchannel on|off`.
+- Perintah: `/blokirkeluar on|off`.
 - Hanya yang keluar sendiri; admin, owner, dan bot dikecualikan.
 - Bot harus admin dengan izin memblokir anggota. Grup harus supergroup.
 - Setiap pemblokiran dilaporkan ke owner (kirim `/start` ke bot), lengkap dengan tombol buka blokir.
-- Notifikasi di grup/channel terhapus otomatis setelah 10 detik (bisa on/off).
-- Chat pribadi: pilih dulu grup atau channelnya. Di grup: `/menu` langsung untuk grup itu. Di channel: kirim `/menu` (panel perlindungan; tombol hanya untuk owner).
+- Notifikasi di grup terhapus otomatis setelah 10 detik (bisa on/off).
+- Chat pribadi: pilih dulu grupnya. Di grup: `/menu` langsung untuk grup itu.
 - Yang sudah keluar sebelum fitur dinyalakan tidak ikut diblokir.
 
 ## 👥 Grup belum muncul di daftar

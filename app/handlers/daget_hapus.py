@@ -1,7 +1,7 @@
 """Hapus daftar daget sekaligus: pilih beberapa atau bersihkan semua.
 
 Daget yang masih tayang (atau sedang dikirim) selalu dilindungi, karena tombol
-klaimnya masih aktif di grup/saluran dan harus ditutup lebih dulu.
+klaimnya masih aktif di grup dan harus ditutup lebih dulu.
 """
 from datetime import datetime
 
@@ -22,7 +22,7 @@ sesi = {}
 
 
 def judul(lingkup):
-    return f"DAGET {dg.JENIS[lingkup][1].upper()}" if lingkup in dg.JENIS else "SEMUA DAGET"
+    return "DAFTAR DAGET" if lingkup in dg.JENIS else "SEMUA DAGET"
 
 
 def isi(lingkup):
@@ -48,8 +48,7 @@ def _asal(lingkup):
 
 
 def _label(no, d):
-    ikon = f" {dg.JENIS[d['jenis']][0]}" if d.get("jenis") else ""
-    return f"{dg.STATUS[d['status']]} • #{no} • {datetime.fromtimestamp(d['dibuat'], TZ):%d/%m %H:%M} {zona()}{ikon}"
+    return f"{dg.STATUS[d['status']]} • #{no} • {datetime.fromtimestamp(d['dibuat'], TZ):%d/%m %H:%M} {zona()}"
 
 
 def halaman_pilih(s):
@@ -97,7 +96,7 @@ def konfirmasi(s, nomor):
     if dilindungi:
         baris.append(f"🔒 {dilindungi} daget yang masih tayang <b>tidak</b> ikut dihapus.")
     baris.append("<i>Tindakan ini tidak dapat dibatalkan. "
-                 "Pesan yang sudah ada di grup/saluran tidak diubah.</i>")
+                 "Pesan yang sudah ada di grup tidak diubah.</i>")
     balik = f"dm:hal:{lingkup}:{s['hal']}" if s["asal"] == "pilih" else _asal(lingkup)
     return kartu("⚠️ KONFIRMASI PENGHAPUSAN", *baris), InlineKeyboardMarkup([
         [Btn(f"✅ Ya, Hapus {len(nomor)} Daget", callback_data=f"dm:ya:{lingkup}")],

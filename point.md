@@ -639,3 +639,27 @@
 - Diubah: app/handlers/menu.py, app/panduan.py.
 - Status: susunan tombol diuji di luar Telegram, belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 77: Kategori Channel dihapus total (2 Januari 2027)
+
+- Permintaan: hapus total kategori Channel, sangat profesional.
+- Dihapus: tombol Channel di menu utama, 16 perintah channel, jadwal posting, tanda tangan, /blokirchannel, file app/handlers/channel_pro.py.
+- Dipertahankan: sapaan otomatis pelanggan baru (on/off lewat Anti Keluar), blokir saat keluar untuk channel (lewat tombol), Daget Saluran.
+- Channel kini terdaftar otomatis saat owner menjadikan bot admin, dan terlepas bila status admin dicabut.
+- Menu utama: Grup | Moderasi, Hapus Pesan | Anti Keluar, Balas Tautan | Daget, Alat | Semua Menu.
+- Jadwal posting yang masih antre ikut dibuang saat bot dijalankan.
+- Perlu memulai ulang bot lalu kirim /menu.
+- Status: diuji dengan tiruan Telegram (impor, menu, daftar/lepas channel), belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 78: Seluruh fitur channel dihapus (2 Januari 2027)
+
+- Permintaan: hapus total kategori Channel.
+- Dihapus juga sisa dari Poin 77: sapaan channel, blokir saat keluar untuk channel, panel /menu di channel, Daget Saluran dan Grup + Saluran.
+- Daget kini hanya untuk grup; menu Daget langsung menampilkan Buat dan Daftar. Data daget lama disesuaikan ke grup.
+- File dihapus: app/handlers/channel.py (pencatatan grup pindah ke grup.py).
+- Bot mengabaikan channel walaupun masih menjadi admin di sana.
+- Menggantikan Poin 31-33 dan 77 yang berkaitan dengan channel.
+- Perlu memulai ulang bot lalu kirim /menu.
+- Status: diuji dengan tiruan Telegram, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

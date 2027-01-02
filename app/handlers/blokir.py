@@ -1,4 +1,4 @@
-"""Blokir otomatis anggota grup atau pelanggan channel yang keluar sendiri."""
+"""Blokir otomatis anggota grup yang keluar sendiri."""
 import asyncio
 import json
 import time
@@ -9,13 +9,11 @@ from telegram.error import BadRequest, RetryAfter, TelegramError
 
 from app import jarak
 from app.config import OWNERS, ROOT, TZ, log
-from app.handlers import channel as kanal
 from app.utils import bantuan, balas, esc, kartu, nama, owner, tandai_gagal, zona
 
 BERKAS = ROOT / "blokir.json"
 PER_HALAMAN = 8
-UMUR_NOTIF = 10   # detik; notifikasi di grup/channel dihapus otomatis
-UMUR_PANEL = 120  # detik; panel yang dibuka di dalam channel
+UMUR_NOTIF = 10   # detik; notifikasi di grup dihapus otomatis
 try:
     data = json.loads(BERKAS.read_text("utf-8"))
 except FileNotFoundError:
@@ -56,7 +54,7 @@ async def atur(bot, cid, nyala):
     return None
 
 
-# ── Notifikasi di grup / channel ─────────────────────────────────────
+# ── Notifikasi di grup ─────────────────────────────────────
 async def _hapus_pesan(ctx):
     cid, nomor = ctx.job.data
     try:
@@ -70,7 +68,7 @@ def _hapus_nanti(ctx, cid, nomor, detik):
 
 
 async def _notifikasi(ctx, chat, user):
-    tempat, peran = ("channel", "pelanggan") if chat.type == "channel" else ("grup", "anggota")
+    tempat, peran = "grup", "anggota"
     identitas = [f"👤 Nama: {nama(user)}"]
     if user.username:
         identitas.append(f"🔖 Username: @{esc(user.username)}")
@@ -120,7 +118,7 @@ async def keluar(update, ctx):
     chat, lama, baru = cm.chat, cm.old_chat_member, cm.new_chat_member
     user = baru.user
     c = data.get(str(chat.id))
-    if not c:
+    if not c or chat.type == "channel":
         return
     # blokir dicabut (lewat /unban atau pengaturan Telegram): keluarkan dari daftar
     if lama.status == "kicked" and baru.status != "kicked":
@@ -133,9 +131,8 @@ async def keluar(update, ctx):
         return
     if user.is_bot or user.id in OWNERS or lama.status in ("administrator", "creator"):
         return
-    jenis = "Channel" if chat.type == "channel" else "Grup"
     identitas = (f"👤 {nama(user)}\n🆔 <code>{user.id}</code>\n"
-                 f"🏷 {jenis}: <b>{esc(chat.title)}</b>")
+                 f"🏷 Grup: <b>{esc(chat.title)}</b>")
     try:
         await _ulangi(chat.ban_member, user.id)
     except TelegramError as e:
@@ -154,51 +151,40 @@ async def keluar(update, ctx):
 
 
 # ── Tampilan ──────────────────────────────────────────────────────────
-def jenis_chat(cid):
-    return "Channel" if str(cid) in kanal.data["channel"] else "Grup"
-
-
 def dikenal(cid):
-    return str(cid) in kanal.data["channel"] or str(cid) in jarak.simpanan["grup"] or str(cid) in data
+    return str(cid) in jarak.simpanan["grup"] or str(cid) in data
 
 
 def judul_chat(cid):
     k = str(cid)
-    return (kanal.data["channel"].get(k) or jarak.simpanan["grup"].get(k)
+    return (jarak.simpanan["grup"].get(k)
             or data.get(k, {}).get("judul") or k)
 
 
 def pemilih():
-    """Chat pribadi: grup atau channel wajib dipilih dulu."""
+    """Chat pribadi: grup wajib dipilih dulu."""
     tombol = [[Btn(f"👥 {jarak.label(c)}", callback_data=f"b:lihat:{c}")]
               for c in jarak.simpanan["grup"]]
-    tombol += [[Btn(f"📢 {t}", callback_data=f"b:lihat:{c}")]
-               for c, t in kanal.data["channel"].items()]
-    isi = ("Pilih <b>grup</b> 👥 atau <b>channel</b> 📢 yang akan diatur." if tombol else
-           "Belum ada grup atau channel terdaftar. Jadikan bot admin, lalu daftarkan "
-           "lewat /grup atau /tambahchannel.")
+    isi = ("Pilih <b>grup</b> 👥 yang akan diatur." if tombol else
+           "Belum ada grup terdaftar. Jadikan bot admin, lalu daftarkan lewat /grup.")
     tombol.append([Btn("⬅️ Beranda", callback_data="m:beranda")])
     return kartu("🚪 BLOKIR SAAT KELUAR", isi), InlineKeyboardMarkup(tombol)
 
 
 def panel(cid, tempat):
-    """tempat: jenis chat lokasi panel ditampilkan (private, supergroup, channel)."""
-    jenis, c = jenis_chat(cid), data.get(str(cid), {})
+    """tempat: jenis chat lokasi panel ditampilkan (private atau supergroup)."""
+    c = data.get(str(cid), {})
     nyala, notif = c.get("aktif", False), c.get("notif", True)
     titik = lambda v: "🟢" if v else "🔴"
     tombol = [
         [Btn(f"{titik(nyala)} 🚪 Blokir", callback_data=f"b:set:{cid}:{int(not nyala)}"),
          Btn(f"{titik(notif)} 🔔 Notifikasi", callback_data=f"b:notif:{cid}:{int(not notif)}")],
         [Btn("📋 Daftar Terblokir", callback_data=f"b:daftar:{cid}:0")],
+        [Btn("⬅️ Ganti Grup", callback_data="b:panel") if tempat == "private" else
+         Btn("⬅️ Beranda", callback_data="m:beranda")],
     ]
-    if jenis == "Channel":
-        sapa = str(cid) not in kanal.data.get("sapa_mati", [])
-        tombol[1].append(Btn(f"{titik(sapa)} 👋 Sapaan", callback_data=f"b:sapa:{cid}:{int(not sapa)}"))
-    tombol.append([Btn("✖️ Tutup", callback_data="b:tutup") if tempat == "channel" else
-                   Btn("⬅️ Ganti Grup/Channel", callback_data="b:panel") if tempat == "private" else
-                   Btn("⬅️ Beranda", callback_data="m:beranda")])
     return kartu(
-        f"🚪 PERLINDUNGAN {jenis.upper()}", f"🏷 <b>{esc(judul_chat(cid))}</b>",
+        "🚪 PERLINDUNGAN GRUP", f"🏷 <b>{esc(judul_chat(cid))}</b>",
         f"Blokir otomatis: {_titik(nyala)}\nNotifikasi: {_titik(notif)}\n"
         f"Total terblokir: <b>{len(c.get('daftar', {}))}</b>",
         "<i>Yang keluar sendiri langsung diblokir. Admin, owner, dan bot dikecualikan.</i>"
@@ -244,14 +230,11 @@ async def klik_blokir(update, ctx):
     aksi, *arg = q.data.split(":")[1:]
     pribadi = chat.type == "private"
     try:
-        if aksi == "tutup":
-            await q.answer()
-            return await q.message.delete()
         if aksi == "panel":
             await q.answer()
             return await _tampil(q, *(pemilih() if pribadi else panel(chat.id, chat.type)))
         cid = int(arg[0])
-        # di grup/channel, tombol hanya boleh mengatur tempat itu sendiri
+        # di grup, tombol hanya boleh mengatur tempat itu sendiri
         if not pribadi and cid != chat.id:
             return await q.answer("Atur lewat chat pribadi dengan bot.", show_alert=True)
         if not dikenal(cid):
@@ -266,11 +249,6 @@ async def klik_blokir(update, ctx):
             c["notif"], c["judul"] = arg[1] == "1", judul_chat(cid)
             simpan()
             await q.answer(f"{_titik(c['notif'])}: Notifikasi")
-        elif aksi == "sapa":
-            mati = [x for x in kanal.data.get("sapa_mati", []) if x != str(cid)]
-            kanal.data["sapa_mati"] = mati + ([str(cid)] if arg[1] == "0" else [])
-            kanal.simpan_data()
-            await q.answer(f"{_titik(arg[1] == '1')}: Sapaan pelanggan")
         elif aksi == "lihat":
             await q.answer()
         elif aksi == "daftar":
@@ -304,23 +282,6 @@ async def klik_blokir(update, ctx):
             pass
 
 
-async def menu_channel(update, ctx):
-    """/menu yang dikirim di dalam channel. Hanya admin bisa posting; tombol hanya untuk owner."""
-    pesan = update.channel_post
-    chat = pesan.chat
-    tag = pesan.text.split()[0].partition("@")[2]
-    if str(chat.id) not in kanal.data["channel"] or (tag and tag.lower() != ctx.bot.username.lower()):
-        return
-    teks, tombol = panel(chat.id, "channel")
-    try:
-        kirim = await ctx.bot.send_message(chat.id, teks, reply_markup=tombol,
-                                           disable_notification=True)
-        _hapus_nanti(ctx, chat.id, kirim.message_id, UMUR_PANEL)
-        await pesan.delete()  # perintah tidak perlu tertinggal di channel
-    except TelegramError as e:
-        log.warning("Menu channel %s gagal: %s", chat.id, e.message)
-
-
 # ── Perintah ketik ────────────────────────────────────────────────────
 async def _saklar(update, ctx, cmd, cid):
     if not ctx.args or ctx.args[0].lower() not in ("on", "off"):
@@ -337,13 +298,6 @@ async def _saklar(update, ctx, cmd, cid):
 @owner(hanya_grup=True)
 async def blokirkeluar(update, ctx):
     await _saklar(update, ctx, "blokirkeluar", update.effective_chat.id)
-
-
-@kanal.pribadi
-async def blokirchannel(update, ctx):
-    cid = await kanal._channel_aktif(update)
-    if cid:
-        await _saklar(update, ctx, "blokirchannel", cid)
 
 
 @owner
