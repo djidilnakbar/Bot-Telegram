@@ -1,7 +1,7 @@
 """Penyimpanan data grup (JSON)."""
 import json
 
-from app.config import DB, KATA_PROMO
+from app.config import DB
 
 data = json.loads(DB.read_text("utf-8")) if DB.exists() else {}
 
@@ -14,8 +14,7 @@ def save():
 
 def grup(chat_id):
     g = data.setdefault(str(chat_id), {
-        "antilink": True, "antipromo": True, "antispam": True, "sambut": True,
-        "kata": list(KATA_PROMO), "warn": {}, "catatan": {},
+        "sambut": True, "catatan": {},
         "jadwal": None, "jadwal_state": None, "izin": None,
     })
     return g

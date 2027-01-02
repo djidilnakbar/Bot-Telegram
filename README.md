@@ -1,16 +1,16 @@
-# 🤖 Bot Moderasi Grup Telegram
+# 🤖 Bot Pengelola Grup Telegram
 
-Bot moderasi grup berbasis Python (`python-telegram-bot`).
+Bot pengelola grup berbasis Python (`python-telegram-bot`).
 
 ## ✨ Fitur
 
 - 👋 Sapaan member baru
-- 🛡 Anti link, anti promosi, anti spam
 - ⏰ Buka dan tutup grup otomatis sesuai jam
 - 📢 Pengumuman dan sematkan pesan
 - 🔨 Ban, kick, dan bisukan
 - 🗑 Hapus pesan: satuan, sejumlah, sejak pesan tertentu, per anggota, atau semua
 - 🧰 Catatan dan kalkulator
+- 🎁 Daget (DANA Kaget) ke grup/saluran, dikelola dari chat pribadi: `/daget` (daftar bisa dihapus sekaligus)
 
 ## 🚀 Instalasi (Termux)
 

@@ -7,7 +7,6 @@ from telegram.error import BadRequest, RetryAfter, TelegramError
 
 from app import riwayat
 from app.config import OWNERS, log
-from app.handlers.moderasi import hapus_pesan
 from app.handlers.pengguna import cari_target
 from app.utils import bantuan, esc, kartu, owner, tandai_gagal
 
@@ -16,6 +15,16 @@ MAKS_RENTANG = 20000   # batas pesan sekali pembersihan
 MAKS_GAGAL = 5         # berhenti setelah sekian kelompok berturut-turut ditolak Telegram
 JEDA_LAPORAN = 5       # detik sebelum laporan dihapus
 BATAS_KONFIRMASI = 60  # detik
+
+
+async def hapus_pesan(ctx):
+    chat_id, ids = ctx.job.data
+    try:
+        await ctx.bot.delete_messages(chat_id, ids)
+        riwayat.buang(chat_id, ids)
+    except TelegramError as e:
+        log.warning("Gagal menghapus di %s: %s", chat_id, e.message)
+
 
 
 async def rekam_pesan(update, ctx):

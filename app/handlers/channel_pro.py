@@ -14,7 +14,8 @@ from app.utils import balas, bantuan, esc, isi_perintah, kartu, nama, tandai_gag
 MAKS_ANTRIAN = 50
 BATAS_TELAT = 3600  # detik; jadwal yang terlewat lebih lama tidak dikirim
 RE_TOMBOL = re.compile(r"^\s*tombol\s*:\s*(.{1,60}?)\s+-\s+(https?://\S+)\s*$", re.I | re.M)
-RE_WAKTU = re.compile(r"\s*(?:(\d{1,2})/(\d{1,2})\s+)?(\d{1,2})[:.](\d{2})(?:\s+|$)")
+RE_WAKTU = re.compile(r"\s*(?:(\d{1,2})/(\d{1,2})\s+)?(\d{1,2})[:.](\d{2})"
+                      rf"(?:\s*{datetime.now(TZ).tzname()}\b)?(?:\s+|$)", re.I)
 BERKETERANGAN = ("photo", "video", "document", "audio", "animation", "voice")
 
 data.setdefault("tanda", {})    # id channel -> tanda tangan
@@ -115,7 +116,7 @@ async def antrian(update, ctx):
     baris = []
     for a in sorted(data["antrian"], key=lambda a: a["waktu"]):
         cuplik = html.unescape(re.sub(r"<[^>]+>", "", a["isi"]))[:40] or "(media)"
-        baris.append(f"<b>{a['no']}.</b> {datetime.fromtimestamp(a['waktu'], TZ):%d/%m %H:%M} "
+        baris.append(f"<b>{a['no']}.</b> {datetime.fromtimestamp(a['waktu'], TZ):%d/%m %H:%M} {zona()} "
                      f"• {judul(a['cid'])}\n{esc(cuplik)}")
     for n in range(0, len(baris), 15):  # batas panjang pesan Telegram
         await balas(update, "🗓 ANTRIAN POSTING", *baris[n:n + 15])

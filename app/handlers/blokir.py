@@ -212,7 +212,7 @@ def halaman_daftar(cid, hal):
     hal = min(max(hal, 0), akhir)
     bagian = orang[hal * PER_HALAMAN:(hal + 1) * PER_HALAMAN]
     baris = [f"🏷 <b>{esc(judul_chat(cid))}</b>"]
-    baris += [f"▪️ {esc(n)}\n<code>{u}</code> • {datetime.fromtimestamp(t, TZ):%d/%m/%Y %H:%M}"
+    baris += [f"▪️ {esc(n)}\n<code>{u}</code> • {datetime.fromtimestamp(t, TZ):%d/%m/%Y %H:%M} {zona()}"
               for u, (n, t) in bagian]
     baris.append(f"<i>Halaman {hal + 1}/{akhir + 1}. Tekan nama untuk membuka blokir.</i>"
                  if orang else "Belum ada yang diblokir otomatis.")

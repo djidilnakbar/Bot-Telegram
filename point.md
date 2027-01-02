@@ -1,6 +1,6 @@
 # Catatan Diskusi: Bot Telegram Moderasi Grup
 
-> Untuk lanjut di akun lain: unggah `bot-telegram-grup.zip` (sudah berisi `point.md`), lalu tulis "lanjutkan diskusi".
+> Untuk lanjut di akun lain: unggah `Bot-Telegram-daget.zip` dan `point.md` terbaru, lalu tulis "lanjutkan diskusi".
 
 ## Poin 1: Permintaan awal (1 Januari 2027)
 
@@ -13,7 +13,7 @@
 
 - File: `bot.py`, `requirements.txt` (data tersimpan di `data.json`).
 - Zona waktu WIB.
-- Anti promosi: link, pesan terusan, mention, nomor telepon, kontak/story, via bot, kata promosi (bisa diubah).
+- Anti promosi: link, pesan terusan, nomor telepon, kontak/story, via bot, kata promosi (bisa diubah).
 - 3 peringatan = bisu 60 menit.
 - Anti spam: lebih dari 5 pesan/8 detik atau pesan sama 3x/60 detik = bisu 10 menit.
 - Owner dan admin grup tidak kena filter.
@@ -497,4 +497,145 @@
 - Menggantikan Poin 61: kalimat keterangan tambahan di kotak kutipan dihapus. Kotak berisi nama pengirim dan "*****".
 - Diubah: app/handlers/moderasi.py.
 - Status: belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 63: Fitur Daget (2 Januari 2027)
+
+- Permintaan: tambah fitur daget, menu hanya di chat pribadi, sangat profesional.
+- Tafsiran (belum dikonfirmasi): daget = DANA Kaget. Link dibuat sendiri di aplikasi DANA; bot hanya membagikannya. Bot tidak menyimpan atau membuat saldo.
+- Menu: tombol "Daget" atau /daget di chat pribadi; link DANA Kaget juga bisa langsung ditempel.
+- Alur: draf -> pilih grup/channel (bisa banyak) -> pesan pengantar, sematkan -> Kirim Sekarang atau Jadwalkan.
+- Kartu di grup/channel: tombol "Klaim DANA Kaget", batas waktu, peringatan jangan bagikan PIN/OTP.
+- Kelola: Tandai Habis, Tarik dari Semua Tujuan, otomatis berakhir 24 jam sejak draf dibuat.
+- Keamanan: hanya owner; hanya link resmi https://link.dana.id/...kaget; link disamarkan di rincian; /daget di grup langsung dihapus.
+- Batas: bot tidak bisa tahu kuota sudah habis (tandai manual); siapa pun yang melihat kartu bisa meneruskan link.
+- File baru: app/handlers/daget.py (data: daget.json). Diubah: main.py, menu.py, panduan.py, README.md, .gitignore.
+- Status: diuji dengan tiruan library Telegram (26 pemeriksaan lulus), belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 64: Daget ke grup dan saluran (2 Januari 2027)
+
+- Permintaan: daget bisa dikirim ke grup dan saluran, sangat profesional.
+- Sudah didukung sejak Poin 63; kini tampilannya dipisah: bagian GRUP dan SALURAN dengan jumlah terpilih.
+- Baru: Pilih/Lepas Semua per jenis, tombol Daftarkan Grup/Saluran bila kosong, Muat Ulang, alasan gagal kirim yang mudah dipahami.
+- Syarat saluran: bot admin dengan izin kirim pesan, terdaftar lewat /tambahchannel (sematan butuh izin tambahan).
+- Diubah: app/handlers/daget.py, panduan.py, README.md.
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 65: Daget grup dan saluran dipisah (2 Januari 2027)
+
+- Permintaan: pisah grup dan saluran.
+- Menu Daget: "Daget Grup" dan "Daget Saluran", masing-masing punya buat, daftar, dan daftarkan sendiri.
+- Draf hanya menampilkan tujuan sesuai jenisnya. Menggantikan tampilan gabungan di Poin 64.
+- Link yang ditempel langsung: bot menanyakan untuk grup atau saluran.
+- Link yang sama boleh dipakai satu kali di grup dan satu kali di saluran (kuota tetap satu, dibagi bersama).
+- Diubah: app/handlers/daget.py.
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 66: Daget gabungan Grup + Saluran (2 Januari 2027)
+
+- Permintaan: bisa buat keduanya, sangat profesional.
+- Baru: menu ketiga "Daget Grup + Saluran"; Daget Grup dan Daget Saluran tetap ada.
+- Satu draf dikirim ke grup dan saluran sekaligus; wajib pilih minimal satu dari masing-masing.
+- Tandai Habis / Tarik berlaku untuk semua tujuan daget itu sekaligus.
+- Link yang ditempel langsung: pilihan Grup, Saluran, atau Keduanya.
+- Diubah: app/handlers/daget.py.
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 67: Hapus daftar daget sekaligus (2 Januari 2027)
+
+- Permintaan: daftar daget bisa dihapus sekaligus tanpa satu per satu, sangat profesional.
+- Di Daftar Daget: tombol "Pilih & Hapus" (centang, Pilih Semua, 8 per halaman) dan "Hapus Semua".
+- Di Pusat Daget: tombol "Bersihkan Daftar Daget" untuk semua jenis, termasuk draf yang belum dipilih jenisnya.
+- Selalu ada konfirmasi berisi jumlah per status. Daget yang masih tayang dilindungi (tandai habis/tarik dulu).
+- Daget terjadwal yang ikut dihapus batal dikirim. Pesan yang sudah ada di grup/saluran tidak diubah.
+- File baru: app/handlers/daget_hapus.py. Diubah: daget.py, main.py, README.md.
+- Status: diuji dengan tiruan library Telegram (18 pemeriksaan lulus), belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 68: Hapus baris "Batas" dan tanda WIB (2 Januari 2027)
+
+- Permintaan: "batas hapus saja", teks sangat profesional, semua jam diberi tanda WIB.
+- Tafsiran (belum dikonfirmasi): yang dihapus baris "Batas" di rincian daget. Kartu di grup/saluran tetap memuat "Berlaku paling lambat", dan daget tetap berakhir otomatis 24 jam.
+- WIB kini tampil di daftar daget, antrian posting, daftar terblokir, panduan, contoh, dan pertanyaan isian jadwal.
+- Isian jam boleh memakai akhiran WIB (mis. 20:00 WIB), boleh juga tanpa.
+- Label zona mengikuti TIMEZONE di .env (Asia/Jakarta = WIB).
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 69: Tanda WIB di menu isian jam (2 Januari 2027)
+
+- Permintaan: menu yang mengisi jam diberi tanda WIB, sangat profesional.
+- Tombol menjadi "Jadwal WIB" (grup), "Jadwalkan WIB" (channel dan daget); judul pertanyaan dan panduannya ikut memuat WIB.
+- Perlu kirim /menu lagi; pesan menu lama tidak berubah sendiri.
+- Diubah: menu.py, daget.py, panduan.py.
+- Status: diuji dengan tiruan library Telegram, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 70: Hapus fitur penyebutan username (2 Januari 2027)
+
+- Permintaan: fitur penyebutan username dihapus, sangat profesional.
+- Tafsiran (belum dikonfirmasi): yang dihapus aturan Anti Promosi "Penyebutan username". Pesan berisi @username tidak lagi dihapus atau diberi peringatan hanya karena mention.
+- Tetap aktif: anti tautan, pesan terusan, nomor telepon, kontak/story, via bot, ajakan dan kata promosi.
+- Tidak diubah: baris Username di sambutan dan notifikasi keamanan, serta perintah /ban @username dan sejenisnya.
+- Diubah: app/handlers/moderasi.py.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 71: Hapus aturan pembagian nomor telepon (2 Januari 2027)
+
+- Permintaan: hapus saja pembagian nomor telepon, sangat profesional.
+- Tafsiran (belum dikonfirmasi): yang dihapus aturan Anti Promosi "Pembagian nomor telepon". Pesan berisi nomor telepon tidak lagi dihapus atau diberi peringatan hanya karena nomornya.
+- Tetap aktif: anti tautan (termasuk wa.me), pesan terusan, kontak/story, via bot/tombol, ajakan dan kata promosi, nama akun berisi promosi, anti spam.
+- Diubah: app/handlers/moderasi.py, app/samaran.py.
+- Status: diuji dengan pesan tiruan, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 72: Cek ulang penyebutan username (2 Januari 2027)
+
+- Permintaan: hapus juga penyebutan username, sangat profesional.
+- Hasil cek: aturan "Penyebutan username" sudah tidak ada sejak Poin 70. Uji pesan tiruan "@budi123" dan "halo @toko_maju apa kabar" lolos. Kode tidak diubah.
+- Bila bot masih menegur karena username: kemungkinan masih menjalankan versi lama (make run mengambil versi dari GitHub).
+- Belum dikonfirmasi: apakah yang dimaksud nama pelanggar di pesan peringatan atau baris Username di sambutan.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 73: Hapus total kategori Keamanan (2 Januari 2027)
+
+- Permintaan: kategori keamanan dihapus total, sangat profesional.
+- Dihapus: tombol Keamanan, /antilink, /antipromo, /antispam, /tambahkata, /hapuskata, /daftarkata, /status, beserta mesin penghapus pesan otomatis dan peringatannya.
+- Ikut dihapus: /resetwarn (tidak ada lagi peringatan yang bisa direset). Tata tertib sambutan tinggal aturan sopan santun.
+- Tetap ada: ban/mute/kick, hapus pesan manual, Blokir Saat Keluar, sambutan, jadwal, channel, daget, kalkulator.
+- File dihapus: app/handlers/keamanan.py, app/handlers/moderasi.py, app/samaran.py.
+- Tombol menu lama yang sudah dihapus menjawab "Fitur ini sudah tidak tersedia".
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 74: Sertakan file .env di ZIP (2 Januari 2027)
+
+- Permintaan: file .env dimasukkan, sangat profesional.
+- File .env asli disalin apa adanya ke ZIP proyek (isi tidak diubah, tidak ditulis di catatan ini).
+- .env tetap tercantum di .gitignore, jadi tidak ikut terunggah lewat git.
+- ZIP ini memuat token bot: jangan dibagikan. Bila sempat terbagi, ganti token lewat @BotFather.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 75: Susunan kategori menu utama (2 Januari 2027)
+
+- Permintaan (dengan screenshot): kategori disesuaikan, mis. Grup berdampingan dengan Channel, sangat profesional.
+- Chat pribadi: Grup | Channel, Moderasi | Hapus Pesan, Anti Keluar | Balas Tautan, Daget | Alat, Pilih Grup | Semua Menu.
+- Di grup: Grup | Moderasi, Hapus Pesan | Anti Keluar, Alat | Semua Menu.
+- Ikon Grup menjadi 👥, Pilih Grup menjadi 🎯. Urutan "Semua Menu" mengikuti susunan baru.
+- Perlu memulai ulang bot lalu kirim /menu; pesan menu lama tidak berubah sendiri.
+- Diubah: app/handlers/menu.py, app/panduan.py.
+- Status: diperiksa sintaksnya, belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 76: Pilih Grup masuk kategori Grup (2 Januari 2027)
+
+- Permintaan (dengan screenshot): Pilih Grup ditaruh di dalam kategori Grup seperti Channel, sangat profesional.
+- Tombol Pilih Grup dihapus dari menu utama; "Semua Menu" menjadi satu baris penuh.
+- Kategori Grup (chat pribadi): baris pertama "Pilih Grup" | "Daftarkan Grup", lalu tombol grup lainnya. Di dalam grup kedua tombol tidak tampil.
+- Perlu memulai ulang bot lalu kirim /menu.
+- Diubah: app/handlers/menu.py, app/panduan.py.
+- Status: susunan tombol diuji di luar Telegram, belum diuji di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

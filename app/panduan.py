@@ -1,17 +1,24 @@
 """Teks panduan: perintah -> (keterangan, contoh)."""
+from datetime import datetime
+
+from app.config import TZ
+
+ZONA = datetime.now(TZ).tzname()  # WIB untuk Asia/Jakarta
 
 KATEGORI = {
-    "aman": ("🛡 KEAMANAN", ["antilink", "antipromo", "antispam", "tambahkata", "hapuskata", "daftarkata", "status"]),
-    "grup": ("⏰ PENGATURAN GRUP", ["jadwal", "buka", "tutup", "sambut", "pengumuman", "pin", "unpin", "unpinall"]),
-    "bersih": ("🗑 HAPUS PESAN", ["hapus", "purge", "hapususer", "hapussemua"]),
-    "mod": ("🔨 MODERASI", ["ban", "unban", "kick", "mute", "unmute", "resetwarn"]),
+    "grup": ("👥 PENGATURAN GRUP", ["jadwal", "buka", "tutup", "sambut", "pengumuman", "pin", "unpin", "unpinall"]),
     "channel": ("📢 CHANNEL (chat pribadi)", ["channel", "tambahchannel", "lepaschannel", "post", "postpin", "unpinchannel", "hapuspost", "hapussemuapost", "jadwalpost", "antrian", "batalpost", "editpost", "polling", "tandatangan", "infochannel", "sambutchannel"]),
-    "balas": ("↩️ BALAS VIA TAUTAN (chat pribadi)", ["balas"]),
+    "mod": ("🔨 MODERASI", ["ban", "unban", "kick", "mute", "unmute"]),
+    "bersih": ("🗑 HAPUS PESAN", ["hapus", "purge", "hapususer", "hapussemua"]),
     "keluar": ("🚪 BLOKIR SAAT KELUAR", ["blokirkeluar", "blokirchannel", "terblokir"]),
+    "balas": ("↩️ BALAS VIA TAUTAN (chat pribadi)", ["balas"]),
+    "daget": ("🎁 DAGET (chat pribadi)", ["daget"]),
     "alat": ("🧰 ALAT", ["simpan", "catatan", "lihat", "hapuscatatan", "hitung"]),
 }
 
 PANDUAN = {
+    "grup": ("Menampilkan dan memilih grup aktif.", ["/grup"]),
+    "daget": ("Membagikan DANA Kaget ke grup/saluran. Link juga dapat langsung ditempel.", ["/daget", "/daget https://link.dana.id/kaget?c=xxxx Rezeki hari ini"]),
     "tambahgrup": ("Mendaftarkan grup yang belum muncul di daftar.", ["/tambahgrup https://t.me/c/1234567890/15", "/tambahgrup @namagrup"]),
     "blokirkeluar": ("Blokir otomatis anggota grup yang keluar sendiri (on/off).", ["/blokirkeluar on", "/blokirkeluar off"]),
     "blokirchannel": ("Blokir otomatis pelanggan channel aktif yang keluar (on/off, chat pribadi).", ["/blokirchannel on", "/blokirchannel off"]),
@@ -25,7 +32,7 @@ PANDUAN = {
     "unpinchannel": ("Melepas seluruh sematan channel.", ["/unpinchannel"]),
     "hapuspost": ("Menghapus sejumlah posting terakhir.", ["/hapuspost 5"]),
     "hapussemuapost": ("Menghapus seluruh posting, dengan konfirmasi.", ["/hapussemuapost"]),
-    "jadwalpost": ("Menjadwalkan posting. Tanggal (hari/bulan) boleh dikosongkan.", ["/jadwalpost 20:00 Selamat malam.", "/jadwalpost 25/01 08:00 Info penting.", "/jadwalpost 20:00  (balas pesan)"]),
+    "jadwalpost": (f"Menjadwalkan posting dalam {ZONA}. Tanggal (hari/bulan) boleh dikosongkan.", [f"/jadwalpost 20:00 {ZONA} Selamat malam.", f"/jadwalpost 25/01 08:00 {ZONA} Informasi penting.", f"/jadwalpost 20:00 {ZONA}  (balas pesan)"]),
     "antrian": ("Menampilkan posting terjadwal.", ["/antrian"]),
     "batalpost": ("Membatalkan posting terjadwal.", ["/batalpost 1"]),
     "editpost": ("Mengubah teks posting, memakai nomor atau tautannya.", ["/editpost 15 Teks baru.", "/editpost https://t.me/namachannel/15 Teks baru."]),
@@ -33,18 +40,11 @@ PANDUAN = {
     "tandatangan": ("Teks penutup otomatis di setiap posting.", ["/tandatangan @namachannel", "/tandatangan off"]),
     "infochannel": ("Menampilkan ringkasan channel.", ["/infochannel"]),
     "sambutchannel": ("Sapaan otomatis pelanggan baru di channel (on/off).", ["/sambutchannel on", "/sambutchannel off"]),
-    "antilink": ("Menghapus seluruh tautan secara otomatis (on/off).", ["/antilink on"]),
-    "antipromo": ("Menghapus pesan promosi secara otomatis (on/off).", ["/antipromo on"]),
-    "antispam": ("Membatasi pengirim spam secara otomatis (on/off).", ["/antispam on"]),
-    "tambahkata": ("Menambahkan kata ke daftar terlarang.", ["/tambahkata open jasa"]),
-    "hapuskata": ("Menghapus kata dari daftar terlarang.", ["/hapuskata jasa"]),
-    "daftarkata": ("Menampilkan seluruh kata terlarang.", ["/daftarkata"]),
-    "status": ("Menampilkan pengaturan grup saat ini.", ["/status"]),
-    "jadwal": ("Mengatur jadwal buka dan tutup grup setiap hari.", ["/jadwal 07:00 - 23:00", "/jadwal off"]),
+    "jadwal": (f"Mengatur jadwal buka dan tutup grup setiap hari dalam {ZONA}.", [f"/jadwal 07:00 - 23:00 {ZONA}", "/jadwal off"]),
     "buka": ("Membuka grup sekarang.", ["/buka"]),
     "tutup": ("Menutup grup sekarang.", ["/tutup"]),
     "sambut": ("Mengatur sambutan anggota baru (on/off).", ["/sambut on"]),
-    "pengumuman": ("Mengirim dan menyematkan pengumuman.", ["/pengumuman Rapat malam ini pukul 20.00"]),
+    "pengumuman": ("Mengirim dan menyematkan pengumuman.", ["/pengumuman Rapat malam ini pukul 20.00 " + ZONA]),
     "pin": ("Menyematkan pesan yang dibalas.", ["/pin"]),
     "unpin": ("Melepas sematan.", ["/unpin"]),
     "unpinall": ("Melepas seluruh sematan.", ["/unpinall"]),
@@ -57,8 +57,7 @@ PANDUAN = {
     "kick": ("Mengeluarkan anggota; dapat bergabung kembali.", ["/kick @username", "/kick 123456789", "/kick  (balas pesan)"]),
     "mute": ("Membatasi pengiriman pesan (m = menit, j = jam, h = hari).", ["/mute @username 10m", "/mute 123456789 10m", "/mute 10m  (balas pesan)"]),
     "unmute": ("Memulihkan hak mengirim pesan.", ["/unmute @username", "/unmute 123456789", "/unmute  (balas pesan)"]),
-    "resetwarn": ("Menghapus catatan peringatan anggota.", ["/resetwarn @username", "/resetwarn 123456789", "/resetwarn  (balas pesan)"]),
-    "simpan": ("Menyimpan catatan. Gunakan tanda | bila judul lebih dari satu kata.", ["/simpan aturan Dilarang spam dan promosi.", "/simpan jam operasional | Buka pukul 07.00", "/simpan info  (balas pesan)"]),
+    "simpan": ("Menyimpan catatan. Gunakan tanda | bila judul lebih dari satu kata.", ["/simpan aturan Dilarang spam dan promosi.", f"/simpan jam operasional | Buka pukul 07.00 {ZONA}", "/simpan info  (balas pesan)"]),
     "catatan": ("Menampilkan daftar catatan.", ["/catatan"]),
     "lihat": ("Membaca isi catatan.", ["/lihat aturan"]),
     "hapuscatatan": ("Menghapus catatan.", ["/hapuscatatan aturan"]),
@@ -67,13 +66,8 @@ PANDUAN = {
 
 # ikon tiap perintah, dipakai di halaman kategori dan Semua Menu
 IKON = {
-    "antilink": "🔗",
-    "antipromo": "📣",
-    "antispam": "🚨",
-    "tambahkata": "➕",
-    "hapuskata": "➖",
-    "daftarkata": "🚫",
-    "status": "📊",
+    "grup": "🎯",
+    "daget": "🎁",
     "jadwal": "⏰",
     "buka": "🔓",
     "tutup": "🔒",
@@ -91,7 +85,6 @@ IKON = {
     "kick": "🚪",
     "mute": "🔇",
     "unmute": "🔊",
-    "resetwarn": "🧽",
     "channel": "📢",
     "tambahchannel": "➕",
     "lepaschannel": "➖",

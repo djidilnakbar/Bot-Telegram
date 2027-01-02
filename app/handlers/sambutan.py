@@ -4,9 +4,9 @@ from datetime import datetime
 from telegram.error import TelegramError
 
 from app.config import TZ
-from app.database import grup
+from app.database import grup, save
 from app.handlers.channel_pro import sapa_masuk
-from app.utils import esc, kartu, nama, zona
+from app.utils import bantuan, balas, esc, kartu, nama, owner, zona
 
 BULAN = ("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
          "Agustus", "September", "Oktober", "November", "Desember")
@@ -22,12 +22,6 @@ def teks_sambutan(user, judul_grup, g, jumlah=None):
         info.append(f"👥 Anggota ke-<b>{jumlah}</b>")
 
     aturan = ["Menjaga sopan santun dan saling menghargai."]
-    if g.get("antilink"):
-        aturan.append("Tidak mengirim tautan.")
-    if g.get("antipromo"):
-        aturan.append("Tidak melakukan promosi atau penawaran.")
-    if g.get("antispam"):
-        aturan.append("Tidak mengirim pesan berulang (spam).")
 
     bagian = [
         f"Yth. {nama(user)},\nselamat datang di <b>{esc(judul_grup)}</b>. "
@@ -40,6 +34,17 @@ def teks_sambutan(user, judul_grup, g, jumlah=None):
         bagian.append(f"🕒 Jam operasional: <b>{a} - {b} {zona()}</b>")
     bagian.append("Semoga betah dan memperoleh banyak manfaat. Terima kasih. 🙏")
     return kartu("🎉 SELAMAT DATANG", *bagian)
+
+
+@owner(hanya_grup=True)
+async def saklar_sambut(update, ctx):
+    if not ctx.args or ctx.args[0].lower() not in ("on", "off"):
+        return await bantuan(update, "sambut")
+    nyala = ctx.args[0].lower() == "on"
+    grup(update.effective_chat.id)["sambut"] = nyala
+    save()
+    await balas(update, "✅ PENGATURAN DIPERBARUI",
+                f"Fitur <b>Sambutan Anggota Baru</b> kini {'diaktifkan' if nyala else 'dinonaktifkan'}.")
 
 
 async def sambut(update, ctx):

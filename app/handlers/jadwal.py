@@ -89,7 +89,8 @@ async def jadwal(update, ctx):
         return await balas(update, "⏰ JADWAL DINONAKTIFKAN", "Pembukaan dan penutupan grup secara otomatis telah dihentikan.")
     try:
         # terima "07:00 - 23:00", "07:00-23:00", atau "07:00 23:00"
-        cocok = re.fullmatch(r"(\d{1,2}:\d{2})(?:\s*[-–—]\s*|\s+)(\d{1,2}:\d{2})", " ".join(ctx.args).replace(".", ":"))
+        cocok = re.fullmatch(r"(\d{1,2}:\d{2})(?:\s*[-–—]\s*|\s+)(\d{1,2}:\d{2})", 
+                             re.sub(rf"\s*\b{zona()}\b", "", " ".join(ctx.args), flags=re.I).strip().replace(".", ":"))
         if not cocok:
             raise ValueError
         a, b = [datetime.strptime(x, "%H:%M").strftime("%H:%M") for x in cocok.groups()]

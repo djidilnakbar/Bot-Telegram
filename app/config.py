@@ -17,18 +17,6 @@ DB = ROOT / "data.json"
 if not TOKEN or not OWNERS:
     raise SystemExit("Isi BOT_TOKEN dan OWNER_IDS di file .env")
 
-MAX_WARN, WARN_MUTE_MIN = 3, 60
-FLOOD_MAX, FLOOD_SEC, FLOOD_MUTE_MIN = 5, 8, 10
-DUP_MAX, DUP_SEC = 3, 60
-
-KATA_PROMO = [
-    "promo", "diskon", "open bo", "open order", "jual", "wts", "wtb", "ready stock",
-    "pm aja", "dm aja", "japri", "cek bio", "link di bio", "join grup", "join channel",
-    "slot", "gacor", "maxwin", "judol", "deposit", "bonus new member", "followers",
-    "suntik", "jasa", "murah meriah", "reseller", "dropship", "cuan", "investasi",
-    "airdrop", "referral", "kode reff", "pinjol", "vcs",
-]
-
 logging.basicConfig(format="%(asctime)s | %(levelname)s | %(message)s", level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)  # agar token tidak muncul di log
 log = logging.getLogger("bot")

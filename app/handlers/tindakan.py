@@ -1,11 +1,10 @@
 """Ban, kick, bisukan."""
 import re
+from datetime import datetime, timedelta
 
 from telegram import ChatPermissions
 
-from app.config import OWNERS
-from app.database import grup, save
-from app.handlers.moderasi import bisukan
+from app.config import OWNERS, TZ
 from app.handlers.pengguna import cari_target
 from app.utils import bantuan, balas, daftar_admin, nama, owner, tandai_gagal
 
@@ -15,8 +14,12 @@ HASIL = {
     "kick": ("🚪 ANGGOTA DIKELUARKAN", "Anggota telah dikeluarkan dari grup."),
     "mute": ("🔇 AKSES DIBATASI", "Hak mengirim pesan telah dibatasi."),
     "unmute": ("🔊 AKSES DIPULIHKAN", "Hak mengirim pesan telah dipulihkan."),
-    "resetwarn": ("🧹 PERINGATAN DIHAPUS", "Catatan peringatan telah dibersihkan."),
 }
+
+
+async def bisukan(chat, user_id, menit=None):
+    until = datetime.now(TZ) + timedelta(minutes=menit) if menit else None
+    await chat.restrict_member(user_id, ChatPermissions.no_permissions(), until_date=until)
 
 
 @owner(hanya_grup=True)
@@ -54,8 +57,5 @@ async def tindak(update, ctx):
         info = f"Durasi: {m[1] + ' ' + satuan[m[2]] if args else 'tanpa batas waktu'}"
     elif cmd == "unmute":
         await chat.restrict_member(uid, ChatPermissions.all_permissions())
-    elif cmd == "resetwarn":
-        grup(chat.id)["warn"].pop(str(uid), None)
-        save()
     judul, kalimat = HASIL[cmd]
     await balas(update, judul, f"Anggota: {label}", kalimat, *([info] if info else []))

@@ -55,3 +55,11 @@ async def pm_hitung(update, ctx):
     msg = update.effective_message
     if update.effective_user.id in OWNERS and msg.text.strip().endswith("="):
         await jawab_hitung(update, msg.text.strip()[:-1])
+
+
+async def hitung_grup(update, ctx):
+    """Pengelola bot dapat menghitung langsung di grup: 12 x 3 ="""
+    msg, user = update.effective_message, update.effective_user
+    teks = (msg.text or "").strip()
+    if user and user.id in OWNERS and not msg.sender_chat and teks.endswith("="):
+        await jawab_hitung(update, teks[:-1])
