@@ -480,3 +480,21 @@
 - Diubah: panduan.py, utils.py, menu.py, blokir.py.
 - Status: diuji simulasi, belum di Telegram asli.
 - Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 61: Isi kutipan pelanggar disembunyikan (2 Januari 2027)
+
+- Permintaan (dengan screenshot): pesan yang dikutip di peringatan diganti ****, sangat profesional, di semua peringatan.
+- Seluruh isi pesan diganti "********" dan keterangan resmi. Nama pengirim tetap tampil.
+- Berlaku untuk peringatan pelanggaran, spam, dan pengirim atas nama channel.
+- Temuan: pertanyaan "ngajak anggota baru gabung ke grup" terdeteksi sebagai "Ajakan promosi" (kemungkinan salah deteksi). Filter belum diubah.
+- Diubah: app/handlers/moderasi.py.
+- Status: belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.
+
+## Poin 62: Koreksi kutipan (2 Januari 2027)
+
+- Permintaan: teks peringatan tetap seperti semula, hanya isi pesan yang dibalas diganti bintang.
+- Menggantikan Poin 61: kalimat keterangan tambahan di kotak kutipan dihapus. Kotak berisi nama pengirim dan "*****".
+- Diubah: app/handlers/moderasi.py.
+- Status: belum diuji di Telegram asli.
+- Lanjut di akun lain: unggah ZIP proyek dan point.md terbaru ini.

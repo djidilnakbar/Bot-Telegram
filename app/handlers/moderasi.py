@@ -102,15 +102,11 @@ async def hapus_pesan(ctx):
         log.warning("Gagal menghapus di %s: %s", chat_id, e.message)
 
 
-def kutipan(msg, g):
-    """Kutipan pesan pelanggar. Link, nomor, username, dan kata promosi disensor,
-    sehingga tetap aman dibaca setelah pesan aslinya dihapus."""
-    teks = bersihkan(msg.text or msg.caption or "") or "(media)"
-    teks = re.sub(r"\S*(?:://|www\.|t\.me|wa\.me|\w\.[a-z]{2,})\S*|@\w+|\+?\d[\d\s.-]{7,}\d", "***", teks)
-    for k in g["kata"]:
-        teks = re.sub(rf"(?<!\w){re.escape(k)}(?!\w)", "***", teks)
+def kutipan(msg):
+    """Kotak kutipan pelanggar. Isi pesan diganti bintang."""
     pengirim = msg.sender_chat.title if msg.sender_chat else msg.from_user.full_name
-    return f"<blockquote><b>{esc(pengirim)}</b>\n{esc(teks[:80])}</blockquote>"
+    return (f"<blockquote><b>{esc(pengirim)}</b>\n"
+            "*****</blockquote>")
 
 
 async def tegur(ctx, msg, ids, judul, *baris):
@@ -122,7 +118,7 @@ async def tegur(ctx, msg, ids, judul, *baris):
         log.warning("Gagal menghapus di %s: %s", msg.chat_id, e.message)
     # dikirim sebagai pesan baru, karena pesan pelanggar sudah tidak ada untuk dibalas
     await ctx.bot.send_message(
-        msg.chat_id, kutipan(msg, grup(msg.chat_id)) + "\n" + kartu(judul, *baris),
+        msg.chat_id, kutipan(msg) + "\n" + kartu(judul, *baris),
         message_thread_id=msg.message_thread_id if msg.is_topic_message else None)
 
 
